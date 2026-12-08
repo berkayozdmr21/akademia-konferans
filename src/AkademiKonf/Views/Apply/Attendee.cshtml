@@ -1,0 +1,110 @@
+@model ApplyAttendeeVm
+@{
+    var C = ConfOptions.Value;
+    ViewData["Title"] = "Katılımcı Başvurusu";
+    var tracks = (List<Track>)ViewBag.Tracks;
+}
+<section class="page-hero" style="padding-bottom:40px">
+    <div class="container">
+        <nav class="breadcrumb fade-up"><a href="/">Ana Sayfa</a><span>/</span><a href="/basvuru">Başvuru</a><span>/</span><span>Katılımcı</span></nav>
+        <h1 class="display fade-up d1" style="font-size:clamp(40px,5.5vw,76px)">Katılımcı <em class="grad-text">başvurusu</em></h1>
+        <p class="lead fade-up d2">@C.Name derslerine, atölyelerine ve panellerine katılmak için formu doldurun. Kontenjan sınırlıdır.</p>
+    </div>
+</section>
+<section class="section" style="padding-top:0">
+    <div class="container form-shell">
+        <aside class="wizard-nav fade-up d2">
+            <div class="wz-item"><span class="n">1</span><div><b>Kişisel bilgiler</b><small>Kimlik ve kurum</small></div></div>
+            <div class="wz-item"><span class="n">2</span><div><b>Katılım tercihleri</b><small>Günler ve ilgi alanı</small></div></div>
+            <div class="wz-item"><span class="n">3</span><div><b>Gözden geçir</b><small>Onay ve gönder</small></div></div>
+            <div class="wz-progress"><i></i></div>
+        </aside>
+
+        <form method="post" class="card glass form-card fade-up d3" data-wizard novalidate>
+            @if (!C.AttendeeCallOpen)
+            {
+                <div class="alert">Katılımcı başvuru süresi sona ermiştir.</div>
+            }
+            <div asp-validation-summary="ModelOnly"></div>
+            <input asp-for="Website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+            <div class="wz-step">
+                <h2>Kişisel bilgiler</h2>
+                <p>Sertifikanızda yer alacak bilgileri eksiksiz girin.</p>
+                <partial name="_PersonalFields" model="Model" />
+            </div>
+
+            <div class="wz-step">
+                <h2>Katılım tercihleri</h2>
+                <p>Hangi günlerde bizimle olacaksınız?</p>
+                <div class="field">
+                    <span class="label">Katılacağınız günler<span class="req" style="color:var(--red)">*</span></span>
+                    <div class="opt-grid" data-require-one="Lütfen en az bir gün seçin.">
+                        @for (var d = 1; d <= 3; d++)
+                        {
+                            <label class="opt">
+                                <input type="checkbox" name="Days" value="@d" @(Model.Days.Contains(d) ? "checked" : "") data-review-label="Günler" data-review-group="days" />
+                                <span><b>@d. Gün</b><small>@C.DayDate(d).ToString("d MMMM dddd", Fmt.Tr)</small></span>
+                            </label>
+                        }
+                    </div>
+                    <span asp-validation-for="Days"></span>
+                </div>
+
+                <div class="field" style="margin-top:26px">
+                    <span class="label">En çok ilgilendiğiniz alan</span>
+                    <div class="opt-grid">
+                        @foreach (var t in tracks)
+                        {
+                            <label class="opt track-opt" style="--c:@t.Color">
+                                <input type="radio" name="TrackId" value="@t.Id" @(Model.TrackId == t.Id ? "checked" : "") data-review-label="İlgi alanı" />
+                                <span><b>@t.Name</b></span>
+                            </label>
+                        }
+                    </div>
+                </div>
+
+                <div style="display:grid;gap:12px;margin-top:26px">
+                    <label class="toggle-row">
+                        <span><b>Katılım sertifikası istiyorum</b><br /><small class="muted">Konferans sonunda e-posta ile dijital olarak gönderilir.</small></span>
+                        <span class="switch"><input asp-for="WantsCertificate" data-review-label="Sertifika" /><i></i></span>
+                    </label>
+                    <label class="toggle-row">
+                        <span><b>Konaklama desteğine ihtiyacım var</b><br /><small class="muted">Şehir dışından gelen öğrenci ve genç araştırmacılar için sınırlı kontenjan.</small></span>
+                        <span class="switch"><input asp-for="NeedsAccommodation" data-review-label="Konaklama desteği" /><i></i></span>
+                    </label>
+                </div>
+
+                <div class="grid-2" style="margin-top:26px">
+                    <div class="field span-2">
+                        <label asp-for="Motivation">Konferanstan beklentileriniz</label>
+                        <textarea asp-for="Motivation" maxlength="600" data-counter="0,600" placeholder="Hangi derslere katılmak istiyorsunuz, neler öğrenmeyi umuyorsunuz?" data-review-label="Beklentiler" style="min-height:110px"></textarea>
+                    </div>
+                    <div class="field span-2">
+                        <label asp-for="SpecialNeeds">Özel ihtiyaçlar</label>
+                        <input asp-for="SpecialNeeds" maxlength="300" placeholder="Erişilebilirlik, beslenme tercihi vb." data-review-label="Özel ihtiyaçlar" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="wz-step">
+                <h2>Gözden geçirin</h2>
+                <p>Bilgilerinizi kontrol edin; gerekirse önceki adımlara dönerek düzenleyin.</p>
+                <div class="review-list" data-review></div>
+                <div class="field" style="margin-top:24px">
+                    <label class="check">
+                        <input asp-for="KvkkConsent" required data-msg="Devam etmek için onay vermelisiniz." />
+                        <span><a href="/kvkk" target="_blank">KVKK Aydınlatma Metni</a>'ni okudum; kişisel verilerimin başvurumun değerlendirilmesi amacıyla işlenmesine onay veriyorum.</span>
+                    </label>
+                    <span asp-validation-for="KvkkConsent"></span>
+                </div>
+            </div>
+
+            <div class="wz-actions">
+                <button type="button" class="btn" data-prev>@Icons.Get("arrow-left") Geri</button>
+                <button type="button" class="btn btn-primary" data-next>Devam @Icons.Get("arrow", "arrow")</button>
+                <button type="submit" class="btn btn-primary magnetic" data-submit hidden>Başvuruyu gönder @Icons.Get("check")</button>
+            </div>
+        </form>
+    </div>
+</section>

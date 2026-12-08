@@ -1,0 +1,57 @@
+@model ApplyBaseVm
+@{
+    string[] titles = { "", "Prof. Dr.", "Doç. Dr.", "Dr. Öğr. Üyesi", "Dr.", "Öğr. Gör.", "Arş. Gör.", "Uzm." };
+}
+<div class="grid-2">
+    <div class="field">
+        <label asp-for="AcademicTitle">Akademik Unvan</label>
+        <select asp-for="AcademicTitle" data-review-label="Unvan">
+            @foreach (var t in titles)
+            {
+                <option value="@t">@(t == "" ? "Unvan yok / Belirtmek istemiyorum" : t)</option>
+            }
+        </select>
+    </div>
+    <div class="field">
+        <label asp-for="FullName">Ad Soyad<span class="req">*</span></label>
+        <input asp-for="FullName" required minlength="3" maxlength="120" autocomplete="name" placeholder="Adınız ve soyadınız" data-review-label="Ad Soyad" />
+        <span asp-validation-for="FullName"></span>
+    </div>
+    <div class="field">
+        <label asp-for="Email">E-posta<span class="req">*</span></label>
+        <input asp-for="Email" type="email" required autocomplete="email" placeholder="ad.soyad@universite.edu.tr" data-review-label="E-posta" />
+        <span class="hint">Takip kodunuz bu adrese gönderilecek.</span>
+        <span asp-validation-for="Email"></span>
+    </div>
+    <div class="field">
+        <label asp-for="Phone">Telefon</label>
+        <input asp-for="Phone" type="tel" autocomplete="tel" placeholder="+90 5xx xxx xx xx" pattern="[0-9+()\s\-]{7,30}" data-msg="Geçerli bir telefon numarası girin." data-review-label="Telefon" />
+        <span asp-validation-for="Phone"></span>
+    </div>
+    <div class="field">
+        <label asp-for="Institution">Kurum / Üniversite<span class="req">*</span></label>
+        <input asp-for="Institution" required autocomplete="organization" placeholder="Örn. Orta Doğu Teknik Üniversitesi" data-review-label="Kurum" />
+        <span asp-validation-for="Institution"></span>
+    </div>
+    <div class="field">
+        <label asp-for="Department">Bölüm / Birim</label>
+        <input asp-for="Department" placeholder="Örn. Bilgisayar Mühendisliği" data-review-label="Bölüm" />
+    </div>
+    <div class="field">
+        <label asp-for="Country">Ülke</label>
+        <input asp-for="Country" autocomplete="country-name" data-review-label="Ülke" />
+    </div>
+    <div class="field">
+        <label asp-for="City">Şehir</label>
+        <input asp-for="City" autocomplete="address-level2" data-review-label="Şehir" />
+    </div>
+    <div class="field">
+        <label asp-for="Orcid">ORCID <span class="dim" style="font-weight:400">(isteğe bağlı)</span></label>
+        <input asp-for="Orcid" placeholder="0000-0000-0000-0000" pattern="\d{4}-\d{4}-\d{4}-\d{3}[\dX]" data-msg="ORCID biçimi 0000-0000-0000-0000 olmalıdır." data-review-label="ORCID" />
+        <span asp-validation-for="Orcid"></span>
+    </div>
+    <div class="field">
+        <label asp-for="Category">Kategori<span class="req">*</span></label>
+        <select asp-for="Category" asp-items="Html.GetEnumSelectList<ParticipantCategory>()" data-review-label="Kategori"></select>
+    </div>
+</div>

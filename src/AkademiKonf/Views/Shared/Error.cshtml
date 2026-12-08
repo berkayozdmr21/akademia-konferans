@@ -1,0 +1,15 @@
+﻿@{
+    ViewData["Title"] = "Hata";
+}
+<section class="page-hero" style="min-height:80vh;display:flex;align-items:center">
+    <div class="container" style="text-align:center">
+        <div class="display grad-text" style="font-size:clamp(100px,18vw,200px);line-height:.9">500</div>
+        <h1 class="display" style="font-size:clamp(32px,4vw,52px)">İsteğiniz işlenirken bir hata oluştu.</h1>
+        <p class="lead" style="margin:16px auto 30px">Lütfen birkaç dakika sonra tekrar deneyin. Sorun devam ederse bize ulaşın.</p>
+        @if (ViewBag.RequestId != null)
+        {
+            <p class="dim mono" style="font-size:13px">İstek kimliği: @ViewBag.RequestId</p>
+        }
+        <a href="/" class="btn btn-primary btn-lg">Ana sayfaya dön</a>
+    </div>
+</section>

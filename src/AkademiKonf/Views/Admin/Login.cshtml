@@ -1,0 +1,44 @@
+@model LoginVm
+@{
+    Layout = null;
+    var C = ConfOptions.Value;
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Yönetici Girişi · @C.Name</title>
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+</head>
+<body class="admin">
+    <div class="login-wrap">
+        <form method="post" class="card glass login-card fade-up" novalidate>
+            <a href="/" class="brand" style="margin-bottom:30px"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20L12 4l8 16M7.5 13.5h9" /></svg></span><span>AKADEMİA<small>YÖNETİM PANELİ</small></span></a>
+            <h1 class="display" style="font-size:34px">Tekrar <em class="grad-text">hoş geldiniz.</em></h1>
+            <p class="muted" style="margin:8px 0 26px">Başvuruları yönetmek için giriş yapın.</p>
+            <div asp-validation-summary="ModelOnly"></div>
+            <input type="hidden" asp-for="ReturnUrl" />
+            <div style="display:grid;gap:16px">
+                <div class="field">
+                    <label asp-for="UserName"></label>
+                    <input asp-for="UserName" autocomplete="username" autofocus required />
+                    <span asp-validation-for="UserName"></span>
+                </div>
+                <div class="field">
+                    <label asp-for="Password"></label>
+                    <input asp-for="Password" autocomplete="current-password" required />
+                    <span asp-validation-for="Password"></span>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg" style="width:100%;margin-top:26px">Giriş yap @Icons.Get("arrow", "arrow")</button>
+            <p class="dim" style="font-size:13px;text-align:center;margin:20px 0 0">Güvenliğiniz için 5 hatalı denemede giriş 5 dakika kilitlenir.</p>
+        </form>
+    </div>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+</body>
+</html>

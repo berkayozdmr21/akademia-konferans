@@ -1,0 +1,19 @@
+@model Speaker
+<a href="/konusmacilar/@Model.Slug" class="speaker reveal" data-sp-track="@Model.Track?.Slug" style="--c:@(Model.Track?.Color ?? "#7a1e2c")">
+    <div class="speaker-inner">
+        <div class="avatar">
+            <span class="ring"></span><span class="ring r2"></span>
+            <span class="initials">@Model.Initials</span>
+            @if (Model.IsKeynote)
+            {
+                <span class="key-badge">Ana Konuşmacı</span>
+            }
+        </div>
+        <div class="speaker-body">
+            <span class="t">@Model.AcademicTitle</span>
+            <h3>@Model.FullName</h3>
+            <span class="inst">@Model.Institution@(Model.Country != null ? $" · {Model.Country}" : "")</span>
+            <span class="topic">@Model.Expertise</span>
+        </div>
+    </div>
+</a>

@@ -1,0 +1,12 @@
+@{
+    int code = ViewBag.Code;
+    ViewData["Title"] = code == 404 ? "Sayfa bulunamadı" : "Bir sorun oluştu";
+}
+<section class="page-hero" style="min-height:80vh;display:flex;align-items:center">
+    <div class="container" style="text-align:center">
+        <div class="display grad-text fade-up" style="font-size:clamp(120px,22vw,260px);line-height:.9">@code</div>
+        <h1 class="display fade-up d1" style="font-size:clamp(32px,4vw,52px)">@(code == 404 ? "Aradığınız sayfa bulunamadı." : "Beklenmeyen bir durum oluştu.")</h1>
+        <p class="lead fade-up d2" style="margin:16px auto 30px">Bağlantı değişmiş ya da sayfa kaldırılmış olabilir.</p>
+        <a href="/" class="btn btn-primary btn-lg fade-up d3">@Icons.Get("home") Ana sayfaya dön</a>
+    </div>
+</section>

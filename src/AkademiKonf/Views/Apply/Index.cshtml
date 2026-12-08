@@ -1,0 +1,50 @@
+@{
+    var C = ConfOptions.Value;
+    ViewData["Title"] = "Başvuru";
+}
+<section class="page-hero">
+    <div class="container">
+        <nav class="breadcrumb fade-up"><a href="/">Ana Sayfa</a><span>/</span><span>Başvuru</span></nav>
+        <h1 class="display fade-up d1">Konferansta <em class="grad-text">yerinizi alın.</em></h1>
+        <p class="lead fade-up d2">Ders vermek mi, öğrenmek mi? Size uygun başvuru türünü seçin. Formu tamamlamak yaklaşık 5 dakika sürer.</p>
+    </div>
+</section>
+<section class="section" style="padding-top:0">
+    <div class="container">
+        <div class="apply-choice" data-stagger>
+            <a href="/basvuru/konusmaci" class="card glass spot choice reveal">
+                <span class="ico">@Icons.Get("mic")</span>
+                <span class="eyebrow">Ders / Sunum Önerisi</span>
+                <h2 class="display" style="margin-top:12px">Konuşmacı olun</h2>
+                <p class="muted" style="margin:0">Uzmanlık alanınızda bir ders, atölye, panel ya da bildiri önerisi gönderin; kürsüde yerinizi alın.</p>
+                <ul>
+                    <li>Ders, atölye, panel, bildiri veya poster formatı</li>
+                    <li>Özet + isteğe bağlı tam metin yükleme (PDF/DOCX)</li>
+                    <li>Çift-kör hakem değerlendirmesi</li>
+                    <li>Kabul edilenlere ücretsiz katılım</li>
+                </ul>
+                <div class="foot">
+                    <span class="deadline">@(C.SpeakerCallOpen ? $"Son başvuru: {Fmt.Date(C.SpeakerDeadline)}" : "Başvuru süresi sona erdi")</span>
+                    <span class="btn btn-primary">Başvuruya başla @Icons.Get("arrow", "arrow")</span>
+                </div>
+            </a>
+            <a href="/basvuru/katilimci" class="card glass spot choice reveal">
+                <span class="ico">@Icons.Get("cap")</span>
+                <span class="eyebrow">Dinleyici / Öğrenci</span>
+                <h2 class="display" style="margin-top:12px">Katılımcı olun</h2>
+                <p class="muted" style="margin:0">Alanının öncülerinden ders alın, atölyelere katılın, yeni iş birlikleri kurun.</p>
+                <ul>
+                    <li>Tüm ana konuşma ve derslere erişim</li>
+                    <li>Atölyelere öncelikli kayıt</li>
+                    <li>Katılım sertifikası</li>
+                    <li>Öğrencilere konaklama desteği imkânı</li>
+                </ul>
+                <div class="foot">
+                    <span class="deadline">@(C.AttendeeCallOpen ? $"Son kayıt: {Fmt.Date(C.AttendeeDeadline)}" : "Kayıt süresi sona erdi")</span>
+                    <span class="btn">Kayıt ol @Icons.Get("arrow", "arrow")</span>
+                </div>
+            </a>
+        </div>
+        <p class="muted reveal" style="text-align:center;margin-top:40px">Daha önce başvurdunuz mu? <a href="/basvuru/takip" style="color:var(--primary-2)">Başvurunuzu takip edin →</a></p>
+    </div>
+</section>

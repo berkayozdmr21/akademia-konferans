@@ -1,0 +1,114 @@
+@model DashboardVm
+@{
+    var C = ConfOptions.Value;
+    ViewData["Title"] = "Genel Bakış";
+    ViewData["AdminNav"] = "dash";
+    var maxDaily = Math.Max(1, Model.Daily.Max(d => d.Count));
+    var maxTrack = Math.Max(1, Model.ByTrack.Max(t => t.Count));
+    var statusColors = new Dictionary<ApplicationStatus, string>
+    {
+        [ApplicationStatus.Alindi] = "#2f5577", [ApplicationStatus.Incelemede] = "#a8741a", [ApplicationStatus.Kabul] = "#2f6b4f",
+        [ApplicationStatus.Yedek] = "#5d6673", [ApplicationStatus.Ret] = "#a6302b", [ApplicationStatus.GeriCekildi] = "#bdb6a9"
+    };
+    // Donut grafiği için conic-gradient
+    var acc = 0.0;
+    var segments = new List<string>();
+    foreach (var kv in Model.ByStatus.Where(k => k.Value > 0))
+    {
+        var start = acc;
+        acc += 100.0 * kv.Value / Math.Max(1, Model.Total);
+        segments.Add($"{statusColors[kv.Key]} {start.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)}% {acc.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)}%");
+    }
+    var donut = segments.Any() ? $"conic-gradient({string.Join(",", segments)})" : "conic-gradient(#e4dfd5 0 100%)";
+    var daysLeft = Math.Max(0, (int)(C.StartDate - DateTime.Now).TotalDays);
+}
+<div class="topbar">
+    <div>
+        <h1>Genel Bakış</h1>
+        <div class="sub">@C.Name · konferansa <b style="color:var(--text)">@daysLeft gün</b> kaldı · konuşmacı çağrısı @(C.SpeakerCallOpen ? $"{Fmt.Date(C.SpeakerDeadline)} tarihine kadar açık" : "kapandı")</div>
+    </div>
+    <div class="actions">
+        <a href="/yonetim/disari-aktar" class="btn btn-sm">@Icons.Get("download") CSV dışa aktar</a>
+        <a href="/yonetim/basvurular?status=Alindi" class="btn btn-primary btn-sm">Yeni başvuruları incele @Icons.Get("arrow", "arrow")</a>
+    </div>
+</div>
+
+<div class="kpis">
+    <div class="kpi" style="--c:#7a1e2c"><div class="lbl">@Icons.Get("file") Toplam başvuru</div><div class="val">@Model.Total</div><div class="foot">@Model.Speakers konuşmacı · @Model.Attendees katılımcı</div></div>
+    <div class="kpi" style="--c:#a8741a"><div class="lbl">@Icons.Get("clock") Değerlendirme bekleyen</div><div class="val">@Model.Pending</div><div class="foot">Alındı + İncelemede</div></div>
+    <div class="kpi" style="--c:#2f6b4f"><div class="lbl">@Icons.Get("check") Kabul edilen</div><div class="val">@Model.Accepted</div><div class="foot">Kabul oranı %@(Model.Total == 0 ? 0 : Math.Round(100.0 * Model.Accepted / Model.Total))</div></div>
+    <div class="kpi" style="--c:#2f5577"><div class="lbl">@Icons.Get("inbox") Okunmamış mesaj</div><div class="val">@Model.UnreadMessages</div><div class="foot">@Model.Subscribers bülten abonesi</div></div>
+</div>
+
+<div class="panel-grid">
+    <div class="panel">
+        <h3>Son 14 gündeki başvurular <span class="dim" style="font-weight:400;font-size:13px">günlük</span></h3>
+        <div class="bars">
+            @for (var i = 0; i < Model.Daily.Count; i++)
+            {
+                var d = Model.Daily[i];
+                <div class="b"><i style="height:@(Math.Max(2, 100 * d.Count / maxDaily))%;animation-delay:@(i * 0.04)s" data-v="@d.Count"></i><span>@d.Day.ToString("dd.MM")</span></div>
+            }
+        </div>
+    </div>
+    <div class="panel">
+        <h3>Durum dağılımı</h3>
+        <div class="donut-wrap">
+            <div class="donut" style="background:@donut"><div class="c"><div><b>@Model.Total</b>başvuru</div></div></div>
+            <div class="legend">
+                @foreach (var kv in Model.ByStatus)
+                {
+                    <span><i style="background:@statusColors[kv.Key]"></i>@kv.Key.DisplayName() <b style="margin-left:auto;padding-left:14px">@kv.Value</b></span>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="panel-grid">
+    <div class="panel">
+        <h3>Son başvurular <a href="/yonetim/basvurular">Tümünü gör →</a></h3>
+        <div class="table-wrap" style="border:0;background:none">
+            <table class="tbl">
+                <tbody>
+                    @foreach (var a in Model.Latest)
+                    {
+                        <tr>
+                            <td style="padding-left:0"><div style="display:flex;gap:12px;align-items:center"><span class="thumb" style="--c:@(a.Track?.Color ?? "#7a1e2c")">@string.Concat(a.FullName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => p[0]))</span><div class="name"><a class="row-link" href="/yonetim/basvurular/@a.Id"><b>@a.DisplayName</b></a><small>@(a.SessionTitle ?? a.Institution)</small></div></div></td>
+                            <td><span class="type-tag @(a.Type == ApplicationType.Konusmaci ? "sp" : "")">@a.Type.DisplayName()</span></td>
+                            <td><span class="status-pill @a.Status.CssClass()">@a.Status.DisplayName()</span></td>
+                            <td class="dim" style="white-space:nowrap">@Fmt.DateTime(a.CreatedAt)</td>
+                        </tr>
+                    }
+                    @if (!Model.Latest.Any())
+                    {
+                        <tr><td class="dim">Henüz başvuru yok.</td></tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div class="panel">
+        <h3>Alanlara göre başvurular</h3>
+        <div class="hbar">
+            @foreach (var t in Model.ByTrack)
+            {
+                <div class="hbar-row" style="--c:@t.Color">
+                    <div class="top"><span>@t.Name</span><b>@t.Count</b></div>
+                    <div class="track"><i style="width:@(100 * t.Count / maxTrack)%"></i></div>
+                </div>
+            }
+        </div>
+        <h3 style="margin-top:30px">Katılımcı kategorileri</h3>
+        <div class="hbar">
+            @{ var maxCat = Math.Max(1, Model.ByCategory.Max(c => c.Count)); }
+            @foreach (var c in Model.ByCategory)
+            {
+                <div class="hbar-row" style="--c:var(--primary)">
+                    <div class="top"><span>@c.Name</span><b>@c.Count</b></div>
+                    <div class="track"><i style="width:@(100 * c.Count / maxCat)%"></i></div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

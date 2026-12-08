@@ -1,0 +1,39 @@
+@model Speaker
+@{
+    var isNew = Model.Id == 0;
+    ViewData["Title"] = isNew ? "Yeni konuşmacı" : Model.FullName;
+    ViewData["AdminNav"] = "speakers";
+    var tracks = (List<Track>)ViewBag.Tracks;
+}
+<div class="topbar">
+    <div><a href="/yonetim/konusmacilar" class="dim" style="font-size:14px">← Konuşmacılara dön</a><h1 style="margin-top:8px">@(isNew ? "Yeni konuşmacı" : "Konuşmacıyı düzenle")</h1></div>
+</div>
+<form method="post" class="panel" style="max-width:900px">
+    <div asp-validation-summary="ModelOnly"></div>
+    <div class="grid-2">
+        <div class="field"><label asp-for="AcademicTitle"></label><input asp-for="AcademicTitle" required placeholder="Prof. Dr." /><span asp-validation-for="AcademicTitle"></span></div>
+        <div class="field"><label asp-for="FullName"></label><input asp-for="FullName" required /><span asp-validation-for="FullName"></span></div>
+        <div class="field"><label asp-for="Institution"></label><input asp-for="Institution" required /><span asp-validation-for="Institution"></span></div>
+        <div class="field"><label asp-for="Country"></label><input asp-for="Country" /></div>
+        <div class="field"><label asp-for="Expertise"></label><input asp-for="Expertise" /></div>
+        <div class="field">
+            <label asp-for="TrackId"></label>
+            <select asp-for="TrackId">
+                <option value="">— Alan seçin —</option>
+                @foreach (var t in tracks) { <option value="@t.Id">@t.Name</option> }
+            </select>
+        </div>
+        <div class="field"><label asp-for="Website"></label><input asp-for="Website" type="url" placeholder="https://" /></div>
+        <div class="field"><label asp-for="Slug">URL kısa adı</label><input asp-for="Slug" placeholder="Boş bırakılırsa addan üretilir" /><span class="hint">/konusmacilar/<b>@(string.IsNullOrEmpty(Model.Slug) ? "ad-soyad" : Model.Slug)</b></span></div>
+        <div class="field span-2"><label asp-for="Bio"></label><textarea asp-for="Bio" style="min-height:180px"></textarea></div>
+        <div class="field"><label asp-for="SortOrder">Sıralama</label><input asp-for="SortOrder" type="number" /></div>
+        <div style="display:grid;gap:12px;align-content:end">
+            <label class="check"><input asp-for="IsKeynote" /> Ana konuşmacı olarak öne çıkar</label>
+            <label class="check"><input asp-for="IsPublished" /> Sitede yayınla</label>
+        </div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:26px">
+        <a href="/yonetim/konusmacilar" class="btn">Vazgeç</a>
+        <button type="submit" class="btn btn-primary">Kaydet</button>
+    </div>
+</form>

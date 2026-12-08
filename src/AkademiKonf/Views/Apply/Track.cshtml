@@ -1,0 +1,108 @@
+@model TrackQueryVm
+@{
+    ViewData["Title"] = "Başvuru Takibi";
+    ViewData["Nav"] = "track";
+    var r = Model.Result;
+    // İlerleme çubuğu: Alındı → İncelemede → Karar → (Program)
+    var stage = r == null ? 0 : r.Status switch
+    {
+        ApplicationStatus.Alindi => 1,
+        ApplicationStatus.Incelemede => 2,
+        ApplicationStatus.Kabul or ApplicationStatus.Ret or ApplicationStatus.Yedek => 3,
+        _ => 1
+    };
+    if (r != null && r.Logs.Any(l => l.Action == "Programa eklendi")) stage = 4;
+}
+<section class="page-hero">
+    <div class="container" style="max-width:880px">
+        <nav class="breadcrumb fade-up"><a href="/">Ana Sayfa</a><span>/</span><span>Başvuru Takibi</span></nav>
+        <h1 class="display fade-up d1" style="font-size:clamp(40px,6vw,80px)">Başvurunuz <em class="grad-text">nerede?</em></h1>
+        <p class="lead fade-up d2">Takip kodunuz ve başvuruda kullandığınız e-posta adresiyle başvurunuzun güncel durumunu ve tüm geçmişini görüntüleyin.</p>
+
+        <form method="post" class="card glass fade-up d3" style="margin-top:36px;padding:26px" novalidate>
+            @if (Model.Searched)
+            {
+                <div asp-validation-summary="ModelOnly"></div>
+            }
+            <div class="track-form">
+                <div class="field">
+                    <label asp-for="Code">Takip kodu</label>
+                    <input asp-for="Code" class="mono" required placeholder="KN27-XXXXXX" style="text-transform:uppercase;letter-spacing:.08em" />
+                    <span asp-validation-for="Code"></span>
+                </div>
+                <div class="field">
+                    <label asp-for="Email">E-posta</label>
+                    <input asp-for="Email" type="email" required placeholder="ad.soyad@universite.edu.tr" autocomplete="email" />
+                    <span asp-validation-for="Email"></span>
+                </div>
+                <button class="btn btn-primary" type="submit" style="height:52px">@Icons.Get("search") Sorgula</button>
+            </div>
+        </form>
+
+        @if (r != null)
+        {
+            <div class="card glass reveal in" style="margin-top:24px;padding:clamp(24px,4vw,40px)">
+                <div style="display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:start">
+                    <div>
+                        <div class="dim mono" style="font-size:13px">@r.TrackingCode · @r.Type.DisplayName()</div>
+                        <h2 style="font-size:28px;margin-top:8px">@(r.SessionTitle ?? r.DisplayName)</h2>
+                        <div class="muted" style="margin-top:6px">@r.DisplayName · @r.Institution</div>
+                    </div>
+                    <span class="status-pill @r.Status.CssClass()" style="font-size:15px;padding:9px 18px">@r.Status.DisplayName()</span>
+                </div>
+
+                @if (r.Status != ApplicationStatus.GeriCekildi)
+                {
+                    <div class="progress-track">
+                        @{ var labels = new[] { "Alındı", "İncelemede", "Karar", "Program" }; }
+                        @for (var i = 0; i < 4; i++)
+                        {
+                            <div class="pt-step @(i < stage ? "on" : "")">
+                                <div class="bar">@if (i < stage) { <i style="animation-delay:@(i * 0.35)s"></i> }</div>
+                                @labels[i]
+                            </div>
+                        }
+                    </div>
+                }
+
+                <div class="review-list" style="margin-bottom:30px">
+                    <div><span class="k">Başvuru tarihi</span><span class="v">@Fmt.DateTime(r.CreatedAt)</span></div>
+                    @if (r.Track != null) { <div><span class="k">Alan</span><span class="v">@r.Track.Name</span></div> }
+                    @if (r.Format != null) { <div><span class="k">Format</span><span class="v">@r.Format.Value.DisplayName() · @r.DurationMinutes dk</span></div> }
+                    @if (r.AttendanceDays != null) { <div><span class="k">Günler</span><span class="v">@string.Join(", ", r.AttendanceDays.Split(',').Select(d => d + ". Gün"))</span></div> }
+                    @if (r.UpdatedAt != null) { <div><span class="k">Son güncelleme</span><span class="v">@Fmt.DateTime(r.UpdatedAt.Value)</span></div> }
+                </div>
+
+                <h3 style="font-size:20px;margin-bottom:20px">Başvuru geçmişi</h3>
+                <ul class="log-list">
+                    @foreach (var l in r.Logs.OrderByDescending(x => x.CreatedAt))
+                    {
+                        <li>
+                            <b>@l.Action</b>
+                            <time>@Fmt.DateTime(l.CreatedAt) · @l.Actor</time>
+                            @if (!string.IsNullOrEmpty(l.Note)) { <p>@l.Note</p> }
+                        </li>
+                    }
+                </ul>
+
+                @if (r.Status is ApplicationStatus.Alindi or ApplicationStatus.Incelemede or ApplicationStatus.Yedek)
+                {
+                    <form method="post" action="/basvuru/geri-cek" onsubmit="return confirm('Başvurunuzu geri çekmek istediğinize emin misiniz? Bu işlem geri alınamaz.')" style="margin-top:10px;padding-top:20px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="code" value="@r.TrackingCode" />
+                        <input type="hidden" name="email" value="@r.Email" />
+                        <span class="dim" style="font-size:14px">Konferansa katılamayacak mısınız?</span>
+                        <button class="btn btn-danger btn-sm" type="submit">Başvuruyu geri çek</button>
+                    </form>
+                }
+            </div>
+        }
+        else if (!Model.Searched)
+        {
+            <div class="pillars two reveal" style="margin-top:30px" data-stagger>
+                <div class="card pillar"><span class="pillar-ico">@Icons.Get("mail")</span><div><h3>Kodunuzu bulamıyor musunuz?</h3><p>Başvuru sonrası gelen onay e-postasında yer alır. Gereksiz klasörünü de kontrol edin.</p></div></div>
+                <div class="card pillar"><span class="pillar-ico">@Icons.Get("shield")</span><div><h3>Güvenli sorgulama</h3><p>Başvuru bilgileri yalnızca kod ve e-posta birlikte doğrulandığında gösterilir.</p></div></div>
+            </div>
+        }
+    </div>
+</section>

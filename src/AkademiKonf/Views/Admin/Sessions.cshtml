@@ -1,0 +1,43 @@
+@model List<ProgramSession>
+@{
+    var C = ConfOptions.Value;
+    ViewData["Title"] = "Program";
+    ViewData["AdminNav"] = "program";
+}
+<div class="topbar">
+    <div><h1>Program</h1><div class="sub">@Model.Count oturum · 3 gün</div></div>
+    <div class="actions">
+        <a href="/program" target="_blank" class="btn btn-sm">@Icons.Get("external") Sitede gör</a>
+        <a href="/yonetim/program/duzenle" class="btn btn-primary btn-sm">@Icons.Get("plus") Yeni oturum</a>
+    </div>
+</div>
+@for (var d = 1; d <= 3; d++)
+{
+    var list = Model.Where(s => s.Day == d).ToList();
+    <h3 style="margin:26px 0 12px;font-size:18px">@d. Gün <span class="dim" style="font-weight:400;font-size:14px">· @C.DayDate(d).ToString("d MMMM yyyy, dddd", Fmt.Tr)</span></h3>
+    <div class="table-wrap">
+        <table class="tbl">
+            <thead><tr><th style="width:120px">Saat</th><th>Oturum</th><th>Format</th><th>Salon</th><th>Konuşmacı</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var s in list)
+                {
+                    <tr>
+                        <td class="mono">@Fmt.Time(s.StartTime)–@Fmt.Time(s.EndTime)</td>
+                        <td><b>@s.Title</b>@if (s.Track != null) { <div style="margin-top:4px"><span class="chip c" style="--c:@s.Track.Color">@s.Track.Name</span></div> }</td>
+                        <td><span class="type-tag">@s.Format.DisplayName()</span></td>
+                        <td>@(s.Room ?? "—")</td>
+                        <td>@(s.Speaker != null ? $"{s.Speaker.AcademicTitle} {s.Speaker.FullName}" : "—")</td>
+                        <td style="white-space:nowrap;text-align:right">
+                            <a href="/yonetim/program/duzenle/@s.Id" class="btn btn-sm">@Icons.Get("edit")</a>
+                            <form method="post" action="/yonetim/program/@s.Id/sil" style="display:inline" data-confirm="“@s.Title” oturumu silinsin mi?">
+                                @Html.AntiForgeryToken()
+                                <button class="btn btn-sm btn-danger" type="submit">@Icons.Get("trash")</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+                @if (!list.Any()) { <tr><td colspan="6" class="dim" style="text-align:center;padding:30px">Bu güne ait oturum yok.</td></tr> }
+            </tbody>
+        </table>
+    </div>
+}

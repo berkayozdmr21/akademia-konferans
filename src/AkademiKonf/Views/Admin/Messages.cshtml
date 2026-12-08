@@ -1,0 +1,40 @@
+@model List<ContactMessage>
+@{
+    ViewData["Title"] = "Mesajlar";
+    ViewData["AdminNav"] = "messages";
+    var subs = (List<NewsletterSubscriber>)ViewBag.Subscribers;
+}
+<div class="topbar">
+    <div><h1>Mesajlar</h1><div class="sub">@Model.Count(m => !m.IsRead) okunmamış · toplam @Model.Count</div></div>
+</div>
+<div class="panel-grid">
+    <div style="display:grid;gap:12px;align-content:start">
+        @foreach (var m in Model)
+        {
+            <article class="panel" style="@(m.IsRead ? "opacity:.7" : "border-color:#d9b9be;box-shadow:inset 3px 0 0 var(--primary)")">
+                <div style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap">
+                    <div>
+                        <b style="font-size:16px">@m.Subject</b>
+                        <div class="dim" style="font-size:13.5px;margin-top:4px">@m.Name · <a href="mailto:@m.Email?subject=@Uri.EscapeDataString("Re: " + m.Subject)" style="color:var(--primary)">@m.Email</a> · @Fmt.DateTime(m.CreatedAt)</div>
+                    </div>
+                    <div style="display:flex;gap:6px">
+                        <form method="post" action="/yonetim/mesajlar/@m.Id/okundu">@Html.AntiForgeryToken()<button class="btn btn-sm" type="submit">@(m.IsRead ? "Okunmadı yap" : "Okundu")</button></form>
+                        <form method="post" action="/yonetim/mesajlar/@m.Id/sil" data-confirm="Mesaj silinsin mi?">@Html.AntiForgeryToken()<button class="btn btn-sm btn-danger" type="submit">@Icons.Get("trash")</button></form>
+                    </div>
+                </div>
+                <div class="text-block" style="margin-top:14px">@m.Message</div>
+            </article>
+        }
+        @if (!Model.Any()) { <div class="panel dim" style="text-align:center;padding:50px">Henüz mesaj yok.</div> }
+    </div>
+    <div class="panel" style="align-self:start">
+        <h3>Bülten aboneleri <span class="dim" style="font-weight:400">@subs.Count</span></h3>
+        <div style="display:grid;gap:8px;max-height:520px;overflow:auto">
+            @foreach (var s in subs)
+            {
+                <div style="display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:8px 0;border-bottom:1px solid var(--line)"><span>@s.Email</span><span class="dim">@s.CreatedAt.ToLocalTime().ToString("dd.MM.yyyy")</span></div>
+            }
+            @if (!subs.Any()) { <span class="dim">Henüz abone yok.</span> }
+        </div>
+    </div>
+</div>

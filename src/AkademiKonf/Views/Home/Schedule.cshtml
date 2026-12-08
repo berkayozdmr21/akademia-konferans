@@ -1,0 +1,49 @@
+@model ProgramVm
+@{
+    var C = ConfOptions.Value;
+    ViewData["Title"] = "Program";
+    ViewData["Nav"] = "program";
+}
+<section class="page-hero" data-tabs-scope>
+    <div class="container">
+        <nav class="breadcrumb fade-up"><a href="/">Ana Sayfa</a><span>/</span><span>Program</span></nav>
+        <h1 class="display fade-up d1">Üç günlük <em class="grad-text">ders programı.</em></h1>
+        <p class="lead fade-up d2">Ana konuşmalar, ders oturumları, uygulamalı atölyeler ve paneller. Program bilim kurulu kararlarıyla güncellenmektedir.</p>
+
+        <div style="display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-top:40px" class="fade-up d3">
+            <div class="tabs" data-tabs role="tablist">
+                <span class="tab-ind"></span>
+                @for (var d = 1; d <= 3; d++)
+                {
+                    <button class="tab @(d == Model.ActiveDay ? "active" : "")" role="tab" data-target="day-@d">@d. Gün<small>@C.DayDate(d).ToString("d MMMM, dddd", Fmt.Tr)</small></button>
+                }
+            </div>
+            <a href="/api/program" class="btn btn-sm" target="_blank">JSON olarak indir @Icons.Get("download")</a>
+        </div>
+        <div class="filters fade-up d4" data-filter-group>
+            <button class="filter-btn active" data-filter="all">Tüm oturumlar</button>
+            <button class="filter-btn" data-filter="Keynote">Ana konuşmalar</button>
+            <button class="filter-btn" data-filter="Ders">Dersler</button>
+            <button class="filter-btn" data-filter="Atolye">Atölyeler</button>
+            <button class="filter-btn" data-filter="Panel">Paneller</button>
+            @foreach (var t in Model.Tracks)
+            {
+                <button class="filter-btn" data-filter="@t.Slug">@t.Name</button>
+            }
+        </div>
+
+        @for (var d = 1; d <= 3; d++)
+        {
+            var list = Model.Sessions.Where(s => s.Day == d).ToList();
+            <div class="day-panel @(d == Model.ActiveDay ? "active" : "")" id="day-@d" role="tabpanel">
+                <div class="timeline">
+                    @foreach (var s in list)
+                    {
+                        <partial name="_Slot" model="s" />
+                    }
+                </div>
+                <p class="empty" @(list.Any() ? "hidden" : "")>Bu filtreye uygun oturum bulunamadı.</p>
+            </div>
+        }
+    </div>
+</section>

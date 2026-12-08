@@ -1,0 +1,60 @@
+@model ContactVm
+@{
+    var C = ConfOptions.Value;
+    ViewData["Title"] = "İletişim";
+    ViewData["Nav"] = "contact";
+}
+<section class="page-hero">
+    <div class="container">
+        <nav class="breadcrumb fade-up"><a href="/">Ana Sayfa</a><span>/</span><span>İletişim</span></nav>
+        <h1 class="display fade-up d1">Bize <em class="grad-text">yazın.</em></h1>
+        <p class="lead fade-up d2">Başvuru, program, sponsorluk veya basın talepleriniz için düzenleme kuruluna ulaşın. Mesajlarınızı genellikle 2 iş günü içinde yanıtlıyoruz.</p>
+    </div>
+</section>
+<section class="section" style="padding-top:0">
+    <div class="container contact-grid">
+        <div class="pillars" data-stagger>
+            <div class="card glass spot pillar reveal"><span class="pillar-ico">@Icons.Get("mail")</span><div><h3>E-posta</h3><p><a href="mailto:@C.ContactEmail">@C.ContactEmail</a></p></div></div>
+            <div class="card glass spot pillar reveal"><span class="pillar-ico">@Icons.Get("phone")</span><div><h3>Telefon</h3><p>@C.ContactPhone<br /><span class="dim">Hafta içi 09:00 – 18:00</span></p></div></div>
+            <div class="card glass spot pillar reveal"><span class="pillar-ico">@Icons.Get("pin")</span><div><h3>Konferans mekânı</h3><p>@C.Venue<br />@C.VenueAddress</p></div></div>
+            <div class="card glass spot pillar reveal"><span class="pillar-ico">@Icons.Get("search")</span><div><h3>Başvurunuz mu var?</h3><p>Durumunu <a href="/basvuru/takip" style="color:var(--primary-2)">takip sayfasından</a> anlık görebilirsiniz.</p></div></div>
+        </div>
+        <form method="post" class="card glass form-card reveal reveal-r" novalidate>
+            <div asp-validation-summary="ModelOnly"></div>
+            <input asp-for="Website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+            <div class="grid-2">
+                <div class="field">
+                    <label asp-for="Name">Ad Soyad<span class="req">*</span></label>
+                    <input asp-for="Name" required autocomplete="name" />
+                    <span asp-validation-for="Name"></span>
+                </div>
+                <div class="field">
+                    <label asp-for="Email">E-posta<span class="req">*</span></label>
+                    <input asp-for="Email" type="email" required autocomplete="email" />
+                    <span asp-validation-for="Email"></span>
+                </div>
+                <div class="field span-2">
+                    <label asp-for="Subject">Konu<span class="req">*</span></label>
+                    <select asp-for="Subject" required>
+                        <option value="">Bir konu seçin</option>
+                        <option>Konuşmacı başvurusu</option>
+                        <option>Katılımcı kaydı</option>
+                        <option>Program ve oturumlar</option>
+                        <option>Sponsorluk</option>
+                        <option>Basın</option>
+                        <option>Diğer</option>
+                    </select>
+                    <span asp-validation-for="Subject"></span>
+                </div>
+                <div class="field span-2">
+                    <label asp-for="Message">Mesajınız<span class="req">*</span></label>
+                    <textarea asp-for="Message" required minlength="10" maxlength="3000" data-counter="10,3000"></textarea>
+                    <span asp-validation-for="Message"></span>
+                </div>
+            </div>
+            <div style="margin-top:26px;display:flex;justify-content:flex-end">
+                <button class="btn btn-primary btn-lg magnetic" type="submit">Mesajı gönder @Icons.Get("arrow", "arrow")</button>
+            </div>
+        </form>
+    </div>
+</section>

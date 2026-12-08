@@ -1,0 +1,18 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+.vscode/
+*.swp
+
+# Uygulama verileri (veritabanı, yüklenen dosyalar, e-posta çıktıları)
+App_Data/
+*.db
+*.db-shm
+*.db-wal
+
+# Yerel ayarlar
+appsettings.Local.json
+.claude/

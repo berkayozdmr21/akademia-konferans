@@ -1,0 +1,129 @@
+@model ApplicationListVm
+@{
+    ViewData["Title"] = "Başvurular";
+    ViewData["AdminNav"] = "apps";
+    string Q(int page) => Url.Action("Applications", new { q = Model.Q, type = Model.Type, status = Model.Status, trackId = Model.TrackId, sort = Model.Sort, page })!;
+    var exportUrl = Url.Action("Export", new { q = Model.Q, type = Model.Type, status = Model.Status, trackId = Model.TrackId });
+    var currentUrl = Context.Request.Path + Context.Request.QueryString;
+}
+<div class="topbar">
+    <div>
+        <h1>Başvurular</h1>
+        <div class="sub">@Model.TotalCount kayıt listeleniyor</div>
+    </div>
+    <div class="actions">
+        <a href="@exportUrl" class="btn btn-sm">@Icons.Get("download") Filtrelenmişleri CSV indir</a>
+    </div>
+</div>
+
+<form method="get" class="toolbar">
+    <div class="search">@Icons.Get("search")<input class="input" name="q" value="@Model.Q" placeholder="Ad, e-posta, kurum, takip kodu veya başlık ara…" /></div>
+    <select name="type" data-autosubmit>
+        <option value="">Tüm türler</option>
+        @foreach (var t in Enum.GetValues<ApplicationType>())
+        {
+            <option value="@t" selected="@(Model.Type == t)">@t.DisplayName()</option>
+        }
+    </select>
+    <select name="status" data-autosubmit>
+        <option value="">Tüm durumlar</option>
+        @foreach (var s in Enum.GetValues<ApplicationStatus>())
+        {
+            <option value="@s" selected="@(Model.Status == s)">@s.DisplayName()</option>
+        }
+    </select>
+    <select name="trackId" data-autosubmit>
+        <option value="">Tüm alanlar</option>
+        @foreach (var t in Model.Tracks)
+        {
+            <option value="@t.Id" selected="@(Model.TrackId == t.Id)">@t.Name</option>
+        }
+    </select>
+    <select name="sort" data-autosubmit>
+        <option value="new" selected="@(Model.Sort == "new")">En yeni</option>
+        <option value="old" selected="@(Model.Sort == "old")">En eski</option>
+        <option value="name" selected="@(Model.Sort == "name")">Ada göre</option>
+        <option value="score" selected="@(Model.Sort == "score")">Puana göre</option>
+    </select>
+    <button class="btn btn-sm btn-primary" type="submit">Filtrele</button>
+    @if (Model.Q != null || Model.Type != null || Model.Status != null || Model.TrackId != null)
+    {
+        <a href="/yonetim/basvurular" class="btn btn-sm btn-ghost">Temizle</a>
+    }
+</form>
+
+<form method="post" action="/yonetim/basvurular/toplu" id="bulk-form">
+    @Html.AntiForgeryToken()
+    <input type="hidden" name="returnUrl" value="@currentUrl" />
+    <div class="bulkbar">
+        <b><span data-count-sel>0</span> başvuru seçildi</b>
+        <span class="dim">→</span>
+        <select name="status">
+            @foreach (var s in Enum.GetValues<ApplicationStatus>())
+            {
+                <option value="@s">@s.DisplayName()</option>
+            }
+        </select>
+        <label class="check" style="font-size:13.5px"><input type="checkbox" name="notify" value="true" /> Başvuru sahiplerine e-posta gönder</label>
+        <button class="btn btn-sm btn-primary" type="submit">Uygula</button>
+    </div>
+
+    <div class="table-wrap">
+        <table class="tbl">
+            <thead>
+                <tr>
+                    <th style="width:36px"><input type="checkbox" data-check-all aria-label="Tümünü seç" /></th>
+                    <th>Başvuru sahibi</th>
+                    <th>Tür / Öneri</th>
+                    <th>Alan</th>
+                    <th>Durum</th>
+                    <th>Puan</th>
+                    <th>Tarih</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var a in Model.Items)
+                {
+                    <tr>
+                        <td><input type="checkbox" name="ids" value="@a.Id" data-row-check aria-label="Seç" /></td>
+                        <td>
+                            <div style="display:flex;gap:12px;align-items:center">
+                                <span class="thumb" style="--c:@(a.Track?.Color ?? "#7a1e2c")">@string.Concat(a.FullName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(p => p[0]))</span>
+                                <div class="name"><a class="row-link" href="/yonetim/basvurular/@a.Id"><b>@a.DisplayName</b></a><small>@a.Institution · <span class="mono">@a.TrackingCode</span></small></div>
+                            </div>
+                        </td>
+                        <td style="max-width:320px">
+                            <span class="type-tag @(a.Type == ApplicationType.Konusmaci ? "sp" : "")">@a.Type.DisplayName()</span>
+                            @if (a.SessionTitle != null)
+                            {
+                                <div style="margin-top:6px;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="@a.SessionTitle">@a.SessionTitle</div>
+                            }
+                        </td>
+                        <td>@if (a.Track != null) { <span class="chip c" style="--c:@a.Track.Color">@a.Track.Name</span> } else { <span class="dim">—</span> }</td>
+                        <td><span class="status-pill @a.Status.CssClass()">@a.Status.DisplayName()</span></td>
+                        <td class="score">@(a.ReviewScore?.ToString() ?? "—")</td>
+                        <td class="dim" style="white-space:nowrap">@Fmt.DateTime(a.CreatedAt)</td>
+                    </tr>
+                }
+                @if (!Model.Items.Any())
+                {
+                    <tr><td colspan="7" style="text-align:center;padding:50px" class="dim">Bu filtrelere uygun başvuru bulunamadı.</td></tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</form>
+
+@if (Model.TotalPages > 1)
+{
+    <nav class="pager" aria-label="Sayfalama">
+        @if (Model.Page > 1) { <a href="@Q(Model.Page - 1)">‹</a> }
+        @for (var p = 1; p <= Model.TotalPages; p++)
+        {
+            if (p == Model.Page) { <span class="on">@p</span> }
+            else if (p == 1 || p == Model.TotalPages || Math.Abs(p - Model.Page) <= 2) { <a href="@Q(p)">@p</a> }
+            else if (Math.Abs(p - Model.Page) == 3) { <span>…</span> }
+        }
+        @if (Model.Page < Model.TotalPages) { <a href="@Q(Model.Page + 1)">›</a> }
+    </nav>
+}

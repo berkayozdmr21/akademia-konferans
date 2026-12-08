@@ -1,0 +1,148 @@
+@model ConferenceApplication
+@{
+    ViewData["Title"] = Model.TrackingCode;
+    ViewData["AdminNav"] = "apps";
+    var linked = ViewBag.LinkedSpeaker as Speaker;
+    int? prev = ViewBag.Prev, next = ViewBag.Next;
+    var a = Model;
+}
+<div class="topbar">
+    <div>
+        <a href="/yonetim/basvurular" class="dim" style="font-size:14px">← Başvurulara dön</a>
+        <h1 style="margin-top:8px">@a.DisplayName</h1>
+        <div class="sub"><span class="mono">@a.TrackingCode</span> · @a.Type.DisplayName() · @Fmt.DateTime(a.CreatedAt)</div>
+    </div>
+    <div class="actions">
+        @if (prev != null) { <a href="/yonetim/basvurular/@prev" class="btn btn-sm" title="Daha yeni başvuru">‹ Önceki</a> }
+        @if (next != null) { <a href="/yonetim/basvurular/@next" class="btn btn-sm" title="Daha eski başvuru">Sonraki ›</a> }
+        <a href="mailto:@a.Email" class="btn btn-sm">@Icons.Get("mail") E-posta yaz</a>
+    </div>
+</div>
+
+<div class="detail-grid">
+    <div style="display:grid;gap:16px;min-width:0">
+        @if (a.Type == ApplicationType.Konusmaci)
+        {
+            <div class="panel">
+                <h3>Ders / sunum önerisi</h3>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+                    @if (a.Track != null) { <span class="chip c" style="--c:@a.Track.Color">@a.Track.Name</span> }
+                    <span class="chip">@a.Format?.DisplayName()</span>
+                    <span class="chip">@a.DurationMinutes dk</span>
+                    <span class="chip">Seviye: @a.TargetAudience</span>
+                </div>
+                <h2 style="font-size:24px;margin-bottom:16px">@a.SessionTitle</h2>
+                <div class="text-block">@a.Abstract</div>
+                <dl class="dl" style="margin-top:16px">
+                    <dt>Anahtar kelimeler</dt><dd>@a.Keywords</dd>
+                    <dt>Ortak konuşmacılar</dt><dd>@(a.CoSpeakers ?? "—")</dd>
+                    <dt>Ekli dosya</dt>
+                    <dd>
+                        @if (a.StoredFileName != null)
+                        {
+                            <a href="/yonetim/basvurular/@a.Id/dosya" class="btn btn-sm">@Icons.Get("download") @a.OriginalFileName</a>
+                        }
+                        else { <span class="dim">Dosya eklenmemiş</span> }
+                    </dd>
+                </dl>
+                <h3 style="margin-top:24px">Akademik biyografi</h3>
+                <div class="text-block">@a.Bio</div>
+            </div>
+        }
+
+        <div class="panel">
+            <h3>Kişisel bilgiler</h3>
+            <dl class="dl">
+                <dt>Ad Soyad</dt><dd>@a.DisplayName</dd>
+                <dt>E-posta</dt><dd><a href="mailto:@a.Email" style="color:var(--primary)">@a.Email</a></dd>
+                <dt>Telefon</dt><dd>@(a.Phone ?? "—")</dd>
+                <dt>Kurum</dt><dd>@a.Institution</dd>
+                <dt>Bölüm</dt><dd>@(a.Department ?? "—")</dd>
+                <dt>Konum</dt><dd>@(string.Join(", ", new[] { a.City, a.Country }.Where(x => !string.IsNullOrEmpty(x))))</dd>
+                <dt>ORCID</dt><dd>@if (a.Orcid != null) { <a href="https://orcid.org/@a.Orcid" target="_blank" rel="noopener" style="color:var(--primary)">@a.Orcid ↗</a> } else { <span>—</span> }</dd>
+                <dt>Kategori</dt><dd>@a.Category.DisplayName()</dd>
+                @if (a.Type == ApplicationType.Katilimci)
+                {
+                    <dt>Günler</dt><dd>@string.Join(", ", (a.AttendanceDays ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries).Select(d => d + ". Gün"))</dd>
+                    <dt>İlgi alanı</dt><dd>@(a.Track?.Name ?? "—")</dd>
+                    <dt>Sertifika</dt><dd>@(a.WantsCertificate ? "İstiyor" : "İstemiyor")</dd>
+                    <dt>Konaklama desteği</dt><dd>@(a.NeedsAccommodation ? "Talep ediyor" : "Hayır")</dd>
+                    <dt>Özel ihtiyaçlar</dt><dd>@(a.SpecialNeeds ?? "—")</dd>
+                    <dt>Beklentiler</dt><dd>@(a.Motivation ?? "—")</dd>
+                }
+                <dt>KVKK onayı</dt><dd>@(a.KvkkConsent ? "Verildi" : "Yok")</dd>
+                <dt>IP adresi</dt><dd class="mono dim">@(a.IpAddress ?? "—")</dd>
+            </dl>
+        </div>
+
+        <div class="panel">
+            <h3>İşlem geçmişi</h3>
+            <ul class="log-list">
+                @foreach (var l in a.Logs)
+                {
+                    <li>
+                        <b>@l.Action @if (!l.IsPublic) { <span class="type-tag" style="margin-left:6px">dahili</span> }</b>
+                        <time>@Fmt.DateTime(l.CreatedAt) · @l.Actor</time>
+                        @if (!string.IsNullOrEmpty(l.Note)) { <p>@l.Note</p> }
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+
+    <div style="display:grid;gap:16px;position:sticky;top:20px">
+        <form method="post" action="/yonetim/basvurular/@a.Id/durum" class="panel">
+            @Html.AntiForgeryToken()
+            <h3>Değerlendirme <span class="status-pill @a.Status.CssClass()">@a.Status.DisplayName()</span></h3>
+            <div class="status-options">
+                @foreach (var s in Enum.GetValues<ApplicationStatus>())
+                {
+                    <label><input type="radio" name="Status" value="@s" @(a.Status == s ? "checked" : "") /><span class="status-pill @s.CssClass()">@s.DisplayName()</span></label>
+                }
+            </div>
+            @if (a.Type == ApplicationType.Konusmaci)
+            {
+                <div class="label" style="margin:20px 0 10px">Hakem puanı (0–10)</div>
+                <div class="score-picker">
+                    <label><input type="radio" name="ReviewScore" value="" @(a.ReviewScore == null ? "checked" : "") /><span>—</span></label>
+                    @for (var i = 0; i <= 10; i++)
+                    {
+                        <label><input type="radio" name="ReviewScore" value="@i" @(a.ReviewScore == i ? "checked" : "") /><span>@i</span></label>
+                    }
+                </div>
+            }
+            <div class="field" style="margin-top:20px">
+                <label for="AdminNote">Dahili not <span class="dim" style="font-weight:400">(başvuru sahibi görmez)</span></label>
+                <textarea id="AdminNote" name="AdminNote" style="min-height:90px">@a.AdminNote</textarea>
+            </div>
+            <div class="field" style="margin-top:16px">
+                <label for="MessageToApplicant">Başvuru sahibine mesaj <span class="dim" style="font-weight:400">(takip sayfasında görünür)</span></label>
+                <textarea id="MessageToApplicant" name="MessageToApplicant" style="min-height:90px" placeholder="Örn. Önerinizi bilim kurulu kabul etmiştir; oturum saatiniz kısa süre içinde bildirilecektir."></textarea>
+            </div>
+            <label class="check" style="margin-top:16px"><input type="checkbox" name="NotifyApplicant" value="true" checked /> Değişikliği e-posta ile bildir</label>
+            <button class="btn btn-primary" style="width:100%;margin-top:20px" type="submit">Kaydet</button>
+        </form>
+
+        @if (a.Type == ApplicationType.Konusmaci)
+        {
+            <div class="panel">
+                <h3>Programa aktar</h3>
+                @if (linked != null)
+                {
+                    <p class="muted" style="margin:0 0 14px;font-size:14px">Bu başvuru <a href="/yonetim/konusmacilar/duzenle/@linked.Id" style="color:var(--primary)">@linked.FullName</a> konuşmacı kaydına bağlı.</p>
+                }
+                <p class="muted" style="margin:0 0 14px;font-size:14px">Kabul edilen öneriyi tek tıkla konuşmacı profiline ve program oturumuna dönüştürün.</p>
+                <form method="post" action="/yonetim/basvurular/@a.Id/programa-ekle">
+                    @Html.AntiForgeryToken()
+                    <button class="btn btn-success" style="width:100%" type="submit" @(a.Status != ApplicationStatus.Kabul ? "disabled" : "")>@Icons.Get("calendar") Konuşmacı + oturum oluştur</button>
+                </form>
+            </div>
+        }
+
+        <form method="post" action="/yonetim/basvurular/@a.Id/sil" class="panel" data-confirm="Bu başvuru ve ekli dosyası kalıcı olarak silinecek. Emin misiniz?">
+            @Html.AntiForgeryToken()
+            <h3>Tehlikeli bölge</h3>
+            <button class="btn btn-danger btn-sm" type="submit">@Icons.Get("trash") Başvuruyu kalıcı olarak sil</button>
+        </form>
+    </div>
+</div>

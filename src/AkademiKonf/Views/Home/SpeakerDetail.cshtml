@@ -1,0 +1,73 @@
+@model Speaker
+@{
+    var C = ConfOptions.Value;
+    ViewData["Title"] = $"{Model.AcademicTitle} {Model.FullName}";
+    ViewData["Description"] = $"{Model.AcademicTitle} {Model.FullName} — {Model.Institution}. {Model.Expertise}";
+    ViewData["Nav"] = "speakers";
+    var others = (List<Speaker>)ViewBag.Others;
+}
+<section class="page-hero">
+    <div class="container">
+        <nav class="breadcrumb fade-up"><a href="/">Ana Sayfa</a><span>/</span><a href="/konusmacilar">Konuşmacılar</a><span>/</span><span>@Model.FullName</span></nav>
+        <div class="sp-detail" style="margin-top:40px">
+            <div class="fade-up d1">
+                <div class="avatar" style="--c:@(Model.Track?.Color ?? "#7a1e2c")">
+                    <span class="ring"></span><span class="ring r2"></span>
+                    <span class="initials">@Model.Initials</span>
+                    @if (Model.IsKeynote) { <span class="key-badge">Ana Konuşmacı</span> }
+                </div>
+                <div class="kv">
+                    <div><span>Kurum</span><b style="text-align:right">@Model.Institution</b></div>
+                    @if (Model.Country != null) { <div><span>Ülke</span><b>@Model.Country</b></div> }
+                    @if (Model.Track != null) { <div><span>Alan</span><b class="chip c" style="--c:@Model.Track.Color">@Model.Track.Name</b></div> }
+                    @if (!string.IsNullOrEmpty(Model.Website)) { <div><span>Bağlantı</span><a href="@Model.Website" target="_blank" rel="noopener nofollow" style="color:var(--primary)">Profili aç ↗</a></div> }
+                </div>
+            </div>
+            <div>
+                <span class="eyebrow fade-up d1">@Model.AcademicTitle</span>
+                <h1 class="display fade-up d2" style="font-size:clamp(42px,6vw,80px)">@Model.FullName</h1>
+                <p class="lead fade-up d2" style="margin-bottom:30px">@Model.Expertise</p>
+                <div class="bio fade-up d3">
+                    @foreach (var p in (Model.Bio ?? "").Split('\n', StringSplitOptions.RemoveEmptyEntries))
+                    {
+                        <p>@p</p>
+                    }
+                </div>
+
+                <h2 style="font-size:26px;margin:50px 0 18px" class="reveal">Oturumları</h2>
+                @if (Model.Sessions.Any())
+                {
+                    <div class="timeline" style="margin-top:0">
+                        @foreach (var s in Model.Sessions.OrderBy(x => x.Day).ThenBy(x => x.StartTime))
+                        {
+                            <article class="slot reveal" style="--c:@(s.Track?.Color ?? "#7a1e2c")">
+                                <div class="slot-time">@s.Day. Gün<small>@C.DayDate(s.Day).ToString("d MMMM", Fmt.Tr) · @Fmt.Time(s.StartTime)–@Fmt.Time(s.EndTime)</small></div>
+                                <div>
+                                    <div class="slot-title">@s.Title</div>
+                                    <div class="slot-meta"><span class="chip @(s.Format == SessionFormat.Keynote ? "chip-keynote" : "")">@s.Format.DisplayName()</span><span>@s.Room</span></div>
+                                    @if (!string.IsNullOrEmpty(s.Description)) { <p class="slot-desc">@s.Description</p> }
+                                </div>
+                            </article>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <p class="empty">Oturum bilgileri yakında duyurulacak.</p>
+                }
+            </div>
+        </div>
+    </div>
+</section>
+
+@if (others.Any())
+{
+    <section class="section" style="padding-top:40px">
+        <div class="container">
+            <h2 class="display reveal" style="font-size:40px;margin-bottom:30px">Aynı alandan <em>diğer konuşmacılar</em></h2>
+            <div class="speakers" data-stagger>
+                @foreach (var s in others) { <partial name="_SpeakerCard" model="s" /> }
+            </div>
+        </div>
+    </section>
+}

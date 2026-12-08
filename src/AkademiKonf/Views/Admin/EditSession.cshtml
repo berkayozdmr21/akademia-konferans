@@ -1,0 +1,44 @@
+@model SessionEditVm
+@{
+    var C = ConfOptions.Value;
+    var isNew = Model.Id == 0;
+    ViewData["Title"] = isNew ? "Yeni oturum" : Model.Title;
+    ViewData["AdminNav"] = "program";
+    var tracks = (List<Track>)ViewBag.Tracks;
+    var speakers = (List<Speaker>)ViewBag.Speakers;
+}
+<div class="topbar">
+    <div><a href="/yonetim/program" class="dim" style="font-size:14px">← Programa dön</a><h1 style="margin-top:8px">@(isNew ? "Yeni oturum" : "Oturumu düzenle")</h1></div>
+</div>
+<form method="post" class="panel" style="max-width:900px">
+    <div asp-validation-summary="ModelOnly"></div>
+    <div class="grid-3">
+        <div class="field">
+            <label asp-for="Day">Gün</label>
+            <select asp-for="Day">
+                @for (var d = 1; d <= 3; d++) { <option value="@d">@d. Gün · @C.DayDate(d).ToString("d MMMM", Fmt.Tr)</option> }
+            </select>
+        </div>
+        <div class="field"><label asp-for="StartTime">Başlangıç</label><input asp-for="StartTime" type="time" required /><span asp-validation-for="StartTime"></span></div>
+        <div class="field"><label asp-for="EndTime">Bitiş</label><input asp-for="EndTime" type="time" required /><span asp-validation-for="EndTime"></span></div>
+    </div>
+    <div class="grid-2" style="margin-top:18px">
+        <div class="field span-2"><label asp-for="Title">Başlık</label><input asp-for="Title" required /><span asp-validation-for="Title"></span></div>
+        <div class="field"><label asp-for="Format">Format</label><select asp-for="Format" asp-items="Html.GetEnumSelectList<SessionFormat>()"></select></div>
+        <div class="field"><label asp-for="Room">Salon</label><input asp-for="Room" placeholder="Ana Salon, Salon A, Lab 1…" /><span asp-validation-for="Room"></span></div>
+        <div class="field">
+            <label asp-for="TrackId">Alan</label>
+            <select asp-for="TrackId"><option value="">— Yok —</option>@foreach (var t in tracks) { <option value="@t.Id">@t.Name</option> }</select>
+        </div>
+        <div class="field">
+            <label asp-for="SpeakerId">Konuşmacı</label>
+            <select asp-for="SpeakerId"><option value="">— Yok —</option>@foreach (var s in speakers) { <option value="@s.Id">@s.AcademicTitle @s.FullName</option> }</select>
+        </div>
+        <div class="field"><label asp-for="Capacity">Kontenjan</label><input asp-for="Capacity" type="number" min="1" /></div>
+        <div class="field span-2"><label asp-for="Description">Açıklama</label><textarea asp-for="Description"></textarea></div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:26px">
+        <a href="/yonetim/program" class="btn">Vazgeç</a>
+        <button type="submit" class="btn btn-primary">Kaydet</button>
+    </div>
+</form>

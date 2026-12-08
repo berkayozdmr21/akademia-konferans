@@ -1,0 +1,43 @@
+@model ConferenceApplication
+@{
+    var C = ConfOptions.Value;
+    ViewData["Title"] = "Başvurunuz alındı";
+}
+<section class="page-hero">
+    <div class="container success-wrap">
+        <svg class="check-anim" viewBox="0 0 110 110" aria-hidden="true"><circle cx="55" cy="55" r="50" /><path d="M33 56l15 15 30-31" /></svg>
+        <span class="eyebrow fade-up" style="justify-content:center">@Model.Type.DisplayName() başvurusu</span>
+        <h1 class="display fade-up d1" style="font-size:clamp(40px,6vw,76px)">Teşekkürler, <em class="grad-text">@Model.FullName.Split(' ')[0]!</em></h1>
+        <p class="lead fade-up d2" style="margin-inline:auto">Başvurunuz başarıyla alındı. Onay e-postası <b style="color:var(--text)">@Model.Email</b> adresine gönderildi.</p>
+
+        <div class="code-box fade-up d3">
+            <div style="text-align:left">
+                <div class="dim" style="font-size:12px;letter-spacing:.14em;text-transform:uppercase">Takip kodunuz</div>
+                <div class="code grad-text">@Model.TrackingCode</div>
+            </div>
+            <button class="btn btn-sm" data-copy="@Model.TrackingCode">@Icons.Get("copy") Kopyala</button>
+        </div>
+
+        <div class="review-list fade-up d3" style="text-align:left;margin:10px auto 36px;max-width:620px">
+            @if (Model.SessionTitle != null)
+            {
+                <div><span class="k">Öneri</span><span class="v">@Model.SessionTitle</span></div>
+                <div><span class="k">Format</span><span class="v">@Model.Format?.DisplayName() · @Model.DurationMinutes dk</span></div>
+            }
+            @if (Model.Track != null)
+            {
+                <div><span class="k">Alan</span><span class="v">@Model.Track.Name</span></div>
+            }
+            <div><span class="k">Durum</span><span class="v"><span class="status-pill @Model.Status.CssClass()">@Model.Status.DisplayName()</span></span></div>
+            <div><span class="k">Sıradaki adım</span><span class="v">@(Model.Type == ApplicationType.Konusmaci ? $"Bilim kurulu değerlendirmesi · sonuçlar {Fmt.Date(C.NotificationDate)}" : "Kontenjan onayı · birkaç iş günü içinde")</span></div>
+        </div>
+
+        <div class="hero-actions fade-up d4" style="justify-content:center">
+            <a href="/basvuru/takip?kod=@Model.TrackingCode" class="btn btn-primary btn-lg">Başvurumu takip et @Icons.Get("arrow", "arrow")</a>
+            <a href="/program" class="btn btn-lg">Programı incele</a>
+        </div>
+    </div>
+</section>
+@section Scripts {
+    <script>setTimeout(() => window.confetti && window.confetti(), 500);</script>
+}

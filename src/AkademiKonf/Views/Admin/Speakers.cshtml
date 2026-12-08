@@ -1,0 +1,42 @@
+@model List<Speaker>
+@{
+    ViewData["Title"] = "Konuşmacılar";
+    ViewData["AdminNav"] = "speakers";
+}
+<div class="topbar">
+    <div><h1>Konuşmacılar</h1><div class="sub">@Model.Count konuşmacı · @Model.Count(s => s.IsKeynote) ana konuşmacı</div></div>
+    <div class="actions"><a href="/yonetim/konusmacilar/duzenle" class="btn btn-primary btn-sm">@Icons.Get("plus") Yeni konuşmacı</a></div>
+</div>
+<div class="table-wrap">
+    <table class="tbl">
+        <thead><tr><th>Konuşmacı</th><th>Alan</th><th>Oturum</th><th>Durum</th><th>Sıra</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var s in Model)
+            {
+                <tr>
+                    <td>
+                        <div style="display:flex;gap:12px;align-items:center">
+                            <span class="thumb" style="--c:@(s.Track?.Color ?? "#7a1e2c")">@s.Initials</span>
+                            <div class="name"><b>@s.AcademicTitle @s.FullName</b><small>@s.Institution</small></div>
+                        </div>
+                    </td>
+                    <td>@if (s.Track != null) { <span class="chip c" style="--c:@s.Track.Color">@s.Track.Name</span> }</td>
+                    <td>@s.Sessions.Count</td>
+                    <td>
+                        @if (s.IsKeynote) { <span class="chip chip-keynote">Ana konuşmacı</span> }
+                        @if (!s.IsPublished) { <span class="chip">Taslak</span> }
+                    </td>
+                    <td class="mono dim">@s.SortOrder</td>
+                    <td style="white-space:nowrap;text-align:right">
+                        <a href="/konusmacilar/@s.Slug" target="_blank" class="btn btn-sm btn-ghost" title="Sitede gör">@Icons.Get("external")</a>
+                        <a href="/yonetim/konusmacilar/duzenle/@s.Id" class="btn btn-sm">@Icons.Get("edit") Düzenle</a>
+                        <form method="post" action="/yonetim/konusmacilar/@s.Id/sil" style="display:inline" data-confirm="@s.FullName silinsin mi? Oturumlardaki konuşmacı bağlantısı kaldırılacak.">
+                            @Html.AntiForgeryToken()
+                            <button class="btn btn-sm btn-danger" type="submit" title="Sil">@Icons.Get("trash")</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

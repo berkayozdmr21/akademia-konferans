@@ -1,0 +1,37 @@
+@model ProgramSession
+@{
+    var isBreak = Model.Format == SessionFormat.Ara;
+    var color = Model.Track?.Color;
+}
+<article class="slot reveal @(isBreak ? "break" : "")" style="@(color != null ? $"--c:{color}" : "")" data-track="@(Model.Track?.Slug ?? "none")" data-format="@Model.Format">
+    <div class="slot-time">@Fmt.Time(Model.StartTime)<small>@Fmt.Time(Model.EndTime)</small></div>
+    <div>
+        <div class="slot-title">@Model.Title</div>
+        <div class="slot-meta">
+            @if (!isBreak)
+            {
+                <span class="chip @(Model.Format == SessionFormat.Keynote ? "chip-keynote" : "")">@Model.Format.DisplayName()</span>
+            }
+            @if (Model.Track != null)
+            {
+                <span class="chip c">@Model.Track.Name</span>
+            }
+            @if (Model.Speaker != null)
+            {
+                <a href="/konusmacilar/@Model.Speaker.Slug" class="slot-speaker">@Icons.Get("mic")<span>@Model.Speaker.AcademicTitle @Model.Speaker.FullName</span></a>
+            }
+            @if (!string.IsNullOrEmpty(Model.Room))
+            {
+                <span>· @Model.Room</span>
+            }
+            @if (Model.Capacity.HasValue)
+            {
+                <span class="dim">· @Model.Capacity kişilik</span>
+            }
+        </div>
+        @if (!string.IsNullOrEmpty(Model.Description))
+        {
+            <p class="slot-desc">@Model.Description</p>
+        }
+    </div>
+</article>

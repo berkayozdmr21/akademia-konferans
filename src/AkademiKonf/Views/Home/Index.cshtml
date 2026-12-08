@@ -1,0 +1,317 @@
+﻿@model HomeVm
+@{
+    var C = ConfOptions.Value;
+    ViewData["Nav"] = "home";
+    var now = DateTime.Now;
+    var callOpen = C.SpeakerCallOpen;
+    var daysToDeadline = Math.Max(0, (int)Math.Ceiling((C.SpeakerDeadline - now).TotalDays));
+    var seatPct = C.AttendeeCapacity == 0 ? 0 : (int)Math.Round(100.0 * (C.AttendeeCapacity - Model.SeatsLeft) / C.AttendeeCapacity);
+    var dates = new List<(DateTime Date, string Title, string Desc)>
+    {
+        (new DateTime(2026, 10, 1), "Bildiri çağrısı yayımlandı", "Konuşmacı ve ders önerisi başvuruları açıldı."),
+        (C.SpeakerDeadline, "Konuşmacı başvurularında son gün", "Ders, atölye, panel ve bildiri önerileri için son tarih."),
+        (C.NotificationDate, "Değerlendirme sonuçları", "Bilim kurulu kararları başvuru sahiplerine e-posta ile bildirilir."),
+        (C.AttendeeDeadline, "Katılımcı kayıtlarında son gün", "Kontenjan dolduğunda kayıtlar erken kapanabilir."),
+        (C.StartDate, "Konferans başlıyor", $"{C.DateRangeText} · {C.Venue}")
+    };
+    var nextIdx = dates.FindIndex(d => d.Date >= now);
+    string[] institutions = { "ODTÜ", "Boğaziçi Üniversitesi", "ETH Zürih", "Tokyo Üniversitesi", "Hacettepe Üniversitesi", "İTÜ", "Max Planck Enstitüsü", "Bilkent Üniversitesi", "Barselona Üniversitesi", "Ankara Üniversitesi", "Ege Üniversitesi", "Kahire Amerikan Üniversitesi" };
+}
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+    <div class="container hero-grid">
+        <div>
+            <a href="/basvuru/konusmaci" class="hero-badge fade-up">
+                <span class="pulse-dot"></span>
+                @if (callOpen)
+                {
+                    <span><b>Konuşmacı başvuruları açık</b> · son @daysToDeadline gün</span>
+                }
+                else
+                {
+                    <span><b>Katılımcı kayıtları devam ediyor</b></span>
+                }
+            </a>
+            <h1 class="display">
+                <span class="line"><span>Bilginin</span></span>
+                <span class="line"><span><em class="grad-text">yeni mimarisi</em></span></span>
+                <span class="line"><span>burada kuruluyor.</span></span>
+            </h1>
+            <p class="lead fade-up d1">@C.Edition @C.FullName — dünyanın dört bir yanından akademisyenlerin <b style="color:var(--text)">ders verdiği</b>, araştırmacıların fikirlerini sınadığı üç günlük bir bilim buluşması.</p>
+            <div class="hero-meta fade-up d2">
+                <div>@Icons.Get("calendar") @C.DateRangeText</div>
+                <div>@Icons.Get("pin") @C.Venue, @C.City</div>
+                <div>@Icons.Get("globe") Türkçe & İngilizce</div>
+            </div>
+            <div class="hero-actions fade-up d3">
+                <a href="/basvuru" class="btn btn-primary btn-lg magnetic">Hemen Başvur @Icons.Get("arrow", "arrow")</a>
+                <a href="/program" class="btn btn-glow btn-lg">Programı İncele</a>
+            </div>
+        </div>
+
+        <aside class="countdown fade-up d4" data-countdown="@C.StartDate.ToString("yyyy-MM-ddTHH:mm:ss")" aria-label="Konferansa kalan süre">
+            <div class="countdown-title"><span>Konferansa kalan</span><span class="mono">@C.StartDate.ToString("dd.MM.yyyy")</span></div>
+            <div class="countdown-grid">
+                <div class="cd-cell"><span class="cd-num" data-cd="d">0</span><span class="cd-lbl">Gün</span></div>
+                <div class="cd-cell"><span class="cd-num" data-cd="h">00</span><span class="cd-lbl">Saat</span></div>
+                <div class="cd-cell"><span class="cd-num" data-cd="m">00</span><span class="cd-lbl">Dakika</span></div>
+                <div class="cd-cell"><span class="cd-num" data-cd="s">00</span><span class="cd-lbl">Saniye</span></div>
+            </div>
+            <div class="cd-progress">
+                <div class="row"><span>Katılımcı kontenjanı</span><span><b style="color:var(--text)">@Model.SeatsLeft</b> / @C.AttendeeCapacity kişi kaldı</span></div>
+                <div class="bar"><i data-w="@Math.Max(3, seatPct)"></i></div>
+            </div>
+        </aside>
+    </div>
+    <span class="scroll-hint" aria-hidden="true"></span>
+</section>
+
+<!-- ============ KURUMLAR ============ -->
+<div class="marquee" aria-label="Katılımcı kurumlar">
+    <div class="marquee-track">
+        @for (var r = 0; r < 2; r++)
+        {
+            foreach (var i in institutions)
+            {
+                <span class="marquee-item" aria-hidden="@(r == 1 ? "true" : "false")">@i</span>
+            }
+        }
+    </div>
+</div>
+
+<!-- ============ İSTATİSTİK ============ -->
+<section class="section" style="padding-bottom:0">
+    <div class="container">
+        <div class="stats reveal reveal-s">
+            <div class="stat"><div class="stat-num"><span data-count="@Model.SpeakerCount">0</span><sup>+</sup></div><div class="stat-lbl">Davetli akademisyen ve konuşmacı</div></div>
+            <div class="stat"><div class="stat-num"><span data-count="@Model.SessionCount">0</span></div><div class="stat-lbl">Ders, atölye ve panel oturumu</div></div>
+            <div class="stat"><div class="stat-num"><span data-count="@Model.Tracks.Count">0</span></div><div class="stat-lbl">Disiplinlerarası oturum alanı</div></div>
+            <div class="stat"><div class="stat-num"><span data-count="@C.AttendeeCapacity">0</span></div><div class="stat-lbl">Katılımcı kapasitesi</div></div>
+        </div>
+    </div>
+</section>
+
+<!-- ============ HAKKINDA ============ -->
+<section class="section" id="hakkinda">
+    <div class="container about-grid">
+        <div class="reveal reveal-l">
+            <span class="eyebrow">Konferans Hakkında</span>
+            <p class="about-quote" style="margin-top:22px">Bir konferanstan fazlası: <em>alanının öncülerinden</em> ders alacağınız, sorularınızı doğrudan soracağınız ve yeni iş birlikleri kuracağınız <em>üç günlük bir akademi.</em></p>
+            <p class="muted" style="margin-top:24px;max-width:520px">@C.Name, klasik bildiri sunumlarının ötesine geçerek her oturumu bir “ders” gibi kurgular. Konuşmacılar kuramsal temeli anlatır, vaka çalışmalarını paylaşır ve katılımcılarla birlikte açık problemleri tartışır.</p>
+        </div>
+        <div class="pillars" data-stagger>
+            <div class="card spot glass pillar reveal"><span class="pillar-ico">@Icons.Get("book")</span><div><h3>Ders formatında oturumlar</h3><p>45–90 dakikalık yapılandırılmış dersler, uygulamalı atölyeler ve soru-cevap odaklı paneller.</p></div></div>
+            <div class="card spot glass pillar reveal"><span class="pillar-ico">@Icons.Get("globe")</span><div><h3>Uluslararası bilim kurulu</h3><p>@Model.CountryCount farklı ülkeden akademisyenlerin yer aldığı çift-kör hakem değerlendirmesi.</p></div></div>
+            <div class="card spot glass pillar reveal"><span class="pillar-ico">@Icons.Get("award")</span><div><h3>Sertifika ve yayın imkânı</h3><p>Tüm katılımcılara katılım sertifikası; seçkin bildiriler hakemli özel sayıda yayımlanır.</p></div></div>
+            <div class="card spot glass pillar reveal"><span class="pillar-ico">@Icons.Get("users")</span><div><h3>Genç araştırmacı programı</h3><p>Lisansüstü öğrenciler için mentorluk buluşmaları, poster oturumları ve konaklama desteği.</p></div></div>
+        </div>
+    </div>
+</section>
+
+<!-- ============ ALANLAR ============ -->
+<section class="section" id="alanlar" style="padding-top:0">
+    <div class="container">
+        <div class="section-head">
+            <div class="reveal">
+                <span class="eyebrow">Oturum Alanları</span>
+                <h2 class="display">Altı alan, <em>tek bir</em> soru:<br />bilim nereye gidiyor?</h2>
+            </div>
+            <p class="lead reveal" style="max-width:420px">Her alan için ayrı bilim kurulu, ayrı salon ve alanında öncü ana konuşmacılar.</p>
+        </div>
+        <div class="tracks" data-stagger>
+            @for (var i = 0; i < Model.Tracks.Count; i++)
+            {
+                var t = Model.Tracks[i];
+                <a href="/konusmacilar?alan=@t.Slug" class="card spot track-card reveal" style="--c:@t.Color">
+                    <span class="num">0@(i + 1)</span>
+                    <div>
+                        <span class="ico">@Icons.Get(t.Slug)</span>
+                        <h3>@t.Name</h3>
+                        <p>@t.Description</p>
+                    </div>
+                </a>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- ============ KONUŞMACILAR ============ -->
+<section class="section" style="padding-top:0">
+    <div class="container">
+        <div class="section-head">
+            <div class="reveal">
+                <span class="eyebrow">Ana Konuşmacılar</span>
+                <h2 class="display">Kürsüde <em>kimler</em> var?</h2>
+            </div>
+            <a href="/konusmacilar" class="btn reveal">Tüm konuşmacılar @Icons.Get("arrow", "arrow")</a>
+        </div>
+        <div class="speakers keynotes" data-stagger>
+            @foreach (var s in Model.Keynotes)
+            {
+                <partial name="_SpeakerCard" model="s" />
+            }
+        </div>
+        @if (Model.Speakers.Any())
+        {
+            <h3 class="reveal" style="margin:70px 0 26px;font-size:22px;color:var(--muted);font-weight:500">Davetli ders konuşmacıları</h3>
+            <div class="speakers" data-stagger>
+                @foreach (var s in Model.Speakers)
+                {
+                    <partial name="_SpeakerCard" model="s" />
+                }
+            </div>
+        }
+    </div>
+</section>
+
+<!-- ============ PROGRAM ÖNİZLEME ============ -->
+<section class="section" style="padding-top:0" data-tabs-scope>
+    <div class="container">
+        <div class="section-head">
+            <div class="reveal">
+                <span class="eyebrow">Program</span>
+                <h2 class="display">Üç gün, <em>@Model.SessionCount</em> oturum.</h2>
+            </div>
+            <div class="tabs reveal" data-tabs role="tablist">
+                <span class="tab-ind"></span>
+                @for (var d = 1; d <= 3; d++)
+                {
+                    <button class="tab @(d == 1 ? "active" : "")" role="tab" data-target="home-day-@d">@d. Gün<small>@C.DayDate(d).ToString("d MMMM, dddd", Fmt.Tr)</small></button>
+                }
+            </div>
+        </div>
+        @for (var d = 1; d <= 3; d++)
+        {
+            var list = Model.Sessions.Where(s => s.Day == d && s.Format != SessionFormat.Ara).Take(5).ToList();
+            <div class="day-panel @(d == 1 ? "active" : "")" id="home-day-@d" role="tabpanel">
+                <div class="timeline" data-stagger>
+                    @foreach (var s in list)
+                    {
+                        <partial name="_Slot" model="s" />
+                    }
+                </div>
+            </div>
+        }
+        <div style="text-align:center;margin-top:40px" class="reveal">
+            <a href="/program" class="btn btn-glow">Tam programı görüntüle @Icons.Get("arrow", "arrow")</a>
+        </div>
+    </div>
+</section>
+
+<!-- ============ NASIL BAŞVURULUR ============ -->
+<section class="section" style="padding-top:0">
+    <div class="container">
+        <div class="section-head">
+            <div class="reveal">
+                <span class="eyebrow">Başvuru Süreci</span>
+                <h2 class="display">Dört adımda <em>kürsüye.</em></h2>
+            </div>
+            <p class="lead reveal" style="max-width:420px">Başvurunuzu dakikalar içinde tamamlayın, takip kodunuzla süreci adım adım izleyin.</p>
+        </div>
+        <div class="steps" data-stagger>
+            <div class="card spot step reveal"><span class="n">01</span><h3>Başvuru türünü seçin</h3><p>Ders vermek için konuşmacı, dinlemek ve öğrenmek için katılımcı başvurusu yapın.</p></div>
+            <div class="card spot step reveal"><span class="n">02</span><h3>Formu doldurun</h3><p>Akademik bilgilerinizi, ders önerinizi ve isteğe bağlı tam metninizi ekleyin.</p></div>
+            <div class="card spot step reveal"><span class="n">03</span><h3>Takip kodunuzu alın</h3><p>Size özel takip kodu e-posta adresinize anında gönderilir.</p></div>
+            <div class="card spot step reveal"><span class="n">04</span><h3>Sonucu izleyin</h3><p>Bilim kurulu değerlendirmesini takip sayfasından anlık olarak görün.</p></div>
+        </div>
+    </div>
+</section>
+
+<!-- ============ ÖNEMLİ TARİHLER ============ -->
+<section class="section" style="padding-top:0">
+    <div class="container split" id="tarihler">
+        <div class="reveal">
+            <span class="eyebrow">Önemli Tarihler</span>
+            <h2 class="display" style="font-size:clamp(36px,5vw,60px);margin-top:14px">Takviminizi <em>işaretleyin.</em></h2>
+            <p class="muted" style="margin-top:18px">Tüm tarihler Türkiye saatine (UTC+3) göredir.</p>
+        </div>
+        <div class="dates" data-stagger>
+            @for (var i = 0; i < dates.Count; i++)
+            {
+                var d = dates[i];
+                var cls = i < nextIdx || nextIdx == -1 ? "done" : i == nextIdx ? "next" : "";
+                <div class="date-row reveal @cls">
+                    <span class="d">@d.Date.ToString("d MMM yyyy", Fmt.Tr)</span>
+                    <span class="dot"></span>
+                    <div><h4>@d.Title</h4><p>@d.Desc</p></div>
+                </div>
+            }
+        </div>
+    </div>
+</section>
+
+<!-- ============ MEKÂN ============ -->
+<section class="section" style="padding-top:0">
+    <div class="container">
+        <div class="venue reveal reveal-s">
+            <div class="venue-art" aria-hidden="true">
+                <svg viewBox="0 0 600 420" preserveAspectRatio="xMidYMid slice">
+                    <defs>
+                        <radialGradient id="vg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#7a1e2c" stop-opacity=".5" /><stop offset="1" stop-color="#7a1e2c" stop-opacity="0" /></radialGradient>
+                    </defs>
+                    <g stroke="rgba(31,35,40,.07)" fill="none">
+                        @for (var i = 0; i < 14; i++)
+                        {
+                            <path d="M-20 @(40 + i * 30) C 150 @(10 + i * 30), 300 @(90 + i * 28), 620 @(30 + i * 30)" />
+                        }
+                    </g>
+                    <path d="M0 260 C 120 230, 200 300, 300 250 S 480 180, 600 230 L600 420 L0 420 Z" fill="#dfe6ea" />
+                    <path d="M0 260 C 120 230, 200 300, 300 250 S 480 180, 600 230" stroke="#2f5577" stroke-opacity=".55" stroke-width="2" fill="none" stroke-dasharray="6 8">
+                        <animate attributeName="stroke-dashoffset" from="0" to="-140" dur="6s" repeatCount="indefinite" />
+                    </path>
+                    <circle cx="330" cy="200" r="70" fill="url(#vg)" opacity=".35">
+                        <animate attributeName="r" values="40;90;40" dur="4s" repeatCount="indefinite" />
+                        <animate attributeName="opacity" values=".5;0;.5" dur="4s" repeatCount="indefinite" />
+                    </circle>
+                    <circle cx="330" cy="200" r="9" fill="#7a1e2c" />
+                    <circle cx="330" cy="200" r="20" fill="none" stroke="#7a1e2c" stroke-opacity=".5" />
+                    <text x="352" y="180" fill="#1f2328" font-family="Source Serif 4, Georgia, serif" font-size="16" font-weight="700">@C.Venue</text>
+                    <text x="352" y="200" fill="#565b62" font-family="IBM Plex Sans, sans-serif" font-size="13">Haliç kıyısı · @C.City</text>
+                </svg>
+            </div>
+            <div class="venue-info">
+                <span class="eyebrow">Mekân</span>
+                <h2 class="display" style="font-size:clamp(32px,4vw,48px)">@C.Venue</h2>
+                <div class="info-row"><span class="i">@Icons.Get("pin")</span><div><b>Adres</b><span>@C.VenueAddress</span></div></div>
+                <div class="info-row"><span class="i">@Icons.Get("calendar")</span><div><b>Tarih</b><span>@C.DateRangeText · Her gün 09:00 – 18:00</span></div></div>
+                <div class="info-row"><span class="i">@Icons.Get("users")</span><div><b>Salonlar</b><span>Ana Salon (1.200 kişi), 2 ders salonu, uygulama laboratuvarı</span></div></div>
+                <div><a class="btn btn-sm" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=@Uri.EscapeDataString(C.Venue + " " + C.City)">Haritada aç @Icons.Get("external")</a></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- ============ SSS ============ -->
+<section class="section" id="sss" style="padding-top:0">
+    <div class="container split">
+        <div class="reveal">
+            <span class="eyebrow">Sıkça Sorulanlar</span>
+            <h2 class="display" style="font-size:clamp(36px,5vw,60px);margin-top:14px">Aklınıza <em>takılanlar.</em></h2>
+            <p class="muted" style="margin-top:18px">Cevabını bulamadığınız sorular için <a href="/iletisim" style="color:var(--primary-2)">bize yazın</a>.</p>
+        </div>
+        <div class="faq" data-stagger>
+            <details class="reveal" open><summary>Konuşmacı başvurusu yaparken tam metin zorunlu mu?<span class="pm"></span></summary><div class="ans">Hayır. Değerlendirme 150–4000 karakterlik özet üzerinden yapılır. Tam metin veya sunum taslağı (PDF/DOCX, en fazla 10 MB) eklemeniz değerlendirme sürecini hızlandırır.</div></details>
+            <details class="reveal"><summary>Başvurular nasıl değerlendiriliyor?<span class="pm"></span></summary><div class="ans">Her öneri, ilgili alanın bilim kurulundan en az iki hakem tarafından özgünlük, bilimsel katkı, öğreticilik ve hedef kitleye uygunluk kriterlerine göre değerlendirilir.</div></details>
+            <details class="reveal"><summary>Katılım ücretli mi?<span class="pm"></span></summary><div class="ans">Kabul edilen konuşmacılar ve lisansüstü öğrenciler için katılım ücretsizdir. Diğer katılımcılar için kayıt ücreti bilgisi, başvurunuz onaylandığında e-posta ile iletilir.</div></details>
+            <details class="reveal"><summary>Başvurumun durumunu nasıl takip ederim?<span class="pm"></span></summary><div class="ans">Başvurunuzu tamamladığınızda size özel bir takip kodu verilir. <a href="/basvuru/takip" style="color:var(--primary-2)">Başvuru takip</a> sayfasında bu kod ve e-posta adresinizle başvurunuzun tüm geçmişini görebilirsiniz.</div></details>
+            <details class="reveal"><summary>Birden fazla ders önerisi gönderebilir miyim?<span class="pm"></span></summary><div class="ans">Evet, bir kişi en fazla üç farklı ders/sunum önerisi gönderebilir. Her öneri ayrı ayrı değerlendirilir.</div></details>
+            <details class="reveal"><summary>Konaklama desteği sağlanıyor mu?<span class="pm"></span></summary><div class="ans">Şehir dışından gelen lisansüstü öğrenciler ve genç araştırmacılar için sınırlı sayıda konaklama desteği sunulmaktadır. Başvuru formunda talebinizi belirtmeniz yeterlidir.</div></details>
+        </div>
+    </div>
+</section>
+
+<!-- ============ CTA ============ -->
+<section class="section" style="padding-top:0">
+    <div class="container">
+        <div class="cta reveal reveal-s">
+            <span class="eyebrow" style="justify-content:center">@C.DateRangeText · @C.City</span>
+            <h2 class="display" style="margin-top:18px">Kürsü sizi <em>bekliyor.</em></h2>
+            <p class="lead" style="margin-inline:auto">Bilginizi paylaşın, alanınızın öncüleriyle tanışın, geleceğin bilimine yön verin.</p>
+            <div class="hero-actions" style="justify-content:center">
+                <a href="/basvuru/konusmaci" class="btn btn-primary btn-lg magnetic">Ders önerisi gönder @Icons.Get("arrow", "arrow")</a>
+                <a href="/basvuru/katilimci" class="btn btn-lg">Katılımcı olarak kaydol</a>
+            </div>
+        </div>
+    </div>
+</section>

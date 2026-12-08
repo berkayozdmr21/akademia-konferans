@@ -1,0 +1,35 @@
+@model List<Speaker>
+@{
+    ViewData["Title"] = "Konuşmacılar";
+    ViewData["Nav"] = "speakers";
+    var tracks = (List<Track>)ViewBag.Tracks;
+}
+<section class="page-hero">
+    <div class="container">
+        <nav class="breadcrumb fade-up"><a href="/">Ana Sayfa</a><span>/</span><span>Konuşmacılar</span></nav>
+        <h1 class="display fade-up d1">Kürsünün <em class="grad-text">sahipleri.</em></h1>
+        <p class="lead fade-up d2">@Model.Count akademisyen, @Model.Select(s => s.Country).Distinct().Count() ülke, tek bir amaç: bilgiyi paylaşmak. Alanınıza göre filtreleyin ve size uygun dersleri keşfedin.</p>
+        <div class="filters fade-up d3" data-speaker-filter data-initial="@ViewBag.Active">
+            <button class="filter-btn active" data-filter="all">Tümü</button>
+            @foreach (var t in tracks)
+            {
+                <button class="filter-btn" data-filter="@t.Slug">@t.Name</button>
+            }
+        </div>
+    </div>
+</section>
+<section class="section" style="padding-top:20px">
+    <div class="container">
+        <div class="speakers" data-stagger>
+            @foreach (var s in Model)
+            {
+                <partial name="_SpeakerCard" model="s" />
+            }
+        </div>
+        <div class="cta reveal" style="margin-top:100px;padding:60px 30px">
+            <h2 class="display" style="font-size:clamp(32px,4vw,52px)">Siz de <em>ders vermek</em> ister misiniz?</h2>
+            <p class="lead" style="margin:16px auto 28px">Konuşmacı çağrımız @Fmt.Date(ConfOptions.Value.SpeakerDeadline) tarihine kadar açık.</p>
+            <a href="/basvuru/konusmaci" class="btn btn-primary btn-lg magnetic">Konuşmacı başvurusu @Icons.Get("arrow", "arrow")</a>
+        </div>
+    </div>
+</section>

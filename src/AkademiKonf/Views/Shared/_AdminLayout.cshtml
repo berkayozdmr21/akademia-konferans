@@ -1,0 +1,49 @@
+@inject AkademiKonf.Data.AppDbContext Db
+@{
+    var C = ConfOptions.Value;
+    var nav = ViewData["AdminNav"] as string;
+    var unread = Db.ContactMessages.Count(m => !m.IsRead);
+    var pending = Db.Applications.Count(a => a.Status == ApplicationStatus.Alindi);
+    var display = User.FindFirst("display")?.Value ?? User.Identity?.Name;
+}
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>@ViewData["Title"] · Yönetim · @C.Name</title>
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+</head>
+<body class="admin" data-toast="@TempData["Toast"]">
+    <div class="admin-shell">
+        <aside class="side">
+            <a href="/yonetim" class="brand"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20L12 4l8 16M7.5 13.5h9" /></svg></span><span>AKADEMİA<small>YÖNETİM PANELİ</small></span></a>
+            <a href="/yonetim" class="side-link @(nav == "dash" ? "active" : "")">@Icons.Get("grid")<span class="txt">Genel Bakış</span></a>
+            <a href="/yonetim/basvurular" class="side-link @(nav == "apps" ? "active" : "")">@Icons.Get("file")<span class="txt">Başvurular</span>@if (pending > 0) { <span class="badge">@pending</span> }</a>
+            <a href="/yonetim/konusmacilar" class="side-link @(nav == "speakers" ? "active" : "")">@Icons.Get("mic")<span class="txt">Konuşmacılar</span></a>
+            <a href="/yonetim/program" class="side-link @(nav == "program" ? "active" : "")">@Icons.Get("calendar")<span class="txt">Program</span></a>
+            <a href="/yonetim/mesajlar" class="side-link @(nav == "messages" ? "active" : "")">@Icons.Get("inbox")<span class="txt">Mesajlar</span>@if (unread > 0) { <span class="badge">@unread</span> }</a>
+            <div class="side-sep"></div>
+            <a href="/" target="_blank" class="side-link">@Icons.Get("external")<span class="txt">Siteyi görüntüle</span></a>
+            <a href="/yonetim/sifre" class="side-link @(nav == "password" ? "active" : "")">@Icons.Get("key")<span class="txt">Şifre değiştir</span></a>
+            <form method="post" action="/yonetim/cikis" style="margin:0">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="side-link" style="width:100%;background:none;border:0;cursor:pointer">@Icons.Get("logout")<span class="txt">Çıkış yap</span></button>
+            </form>
+            <div class="side-foot"><span class="dim">Oturum açan</span><b>@display</b></div>
+        </aside>
+        <main class="admin-main">
+            @RenderBody()
+        </main>
+    </div>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/admin.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

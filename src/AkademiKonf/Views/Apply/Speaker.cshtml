@@ -1,0 +1,167 @@
+@model ApplySpeakerVm
+@{
+    var C = ConfOptions.Value;
+    ViewData["Title"] = "Konuşmacı Başvurusu";
+    var tracks = (List<Track>)ViewBag.Tracks;
+    var formats = new[]
+    {
+        (SessionFormat.Ders, "45–90 dk yapılandırılmış ders"),
+        (SessionFormat.Atolye, "Uygulamalı, sınırlı kontenjan"),
+        (SessionFormat.Panel, "Çok konuşmacılı tartışma"),
+        (SessionFormat.Bildiri, "15–20 dk araştırma sunumu"),
+        (SessionFormat.Poster, "Poster oturumunda sunum")
+    };
+    string[] levels = { "Giriş", "Orta", "İleri" };
+}
+<section class="page-hero" style="padding-bottom:40px">
+    <div class="container">
+        <nav class="breadcrumb fade-up"><a href="/">Ana Sayfa</a><span>/</span><a href="/basvuru">Başvuru</a><span>/</span><span>Konuşmacı</span></nav>
+        <h1 class="display fade-up d1" style="font-size:clamp(40px,5.5vw,76px)">Ders / sunum <em class="grad-text">önerisi</em></h1>
+        <p class="lead fade-up d2">Uzmanlık alanınızdaki bilgiyi @C.Name kürsüsünde paylaşın. Son başvuru: <b style="color:var(--text)">@Fmt.Date(C.SpeakerDeadline)</b> · Sonuç bildirimi: <b style="color:var(--text)">@Fmt.Date(C.NotificationDate)</b></p>
+    </div>
+</section>
+<section class="section" style="padding-top:0">
+    <div class="container form-shell">
+        <aside class="wizard-nav fade-up d2">
+            <div class="wz-item"><span class="n">1</span><div><b>Kişisel bilgiler</b><small>Kimlik ve kurum</small></div></div>
+            <div class="wz-item"><span class="n">2</span><div><b>Ders önerisi</b><small>Alan, başlık ve özet</small></div></div>
+            <div class="wz-item"><span class="n">3</span><div><b>Detaylar</b><small>Biyografi ve dosya</small></div></div>
+            <div class="wz-item"><span class="n">4</span><div><b>Gözden geçir</b><small>Onay ve gönder</small></div></div>
+            <div class="wz-progress"><i></i></div>
+        </aside>
+
+        <form method="post" enctype="multipart/form-data" class="card glass form-card fade-up d3" data-wizard novalidate>
+            @if (!C.SpeakerCallOpen)
+            {
+                <div class="alert">Konuşmacı başvuru süresi sona ermiştir.</div>
+            }
+            <div asp-validation-summary="ModelOnly"></div>
+            <input asp-for="Website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+            <!-- 1 -->
+            <div class="wz-step">
+                <h2>Kişisel bilgiler</h2>
+                <p>Kabul edilmeniz hâlinde konuşmacı sayfanızda yer alacak bilgiler.</p>
+                <partial name="_PersonalFields" model="Model" />
+            </div>
+
+            <!-- 2 -->
+            <div class="wz-step">
+                <h2>Ders önerisi</h2>
+                <p>Önerinizin alanını, formatını ve içeriğini tanımlayın.</p>
+
+                <div class="field">
+                    <span class="label">Oturum alanı<span class="req" style="color:var(--red)">*</span></span>
+                    <div class="opt-grid">
+                        @foreach (var t in tracks)
+                        {
+                            <label class="opt track-opt" style="--c:@t.Color">
+                                <input type="radio" name="TrackId" value="@t.Id" required @(Model.TrackId == t.Id ? "checked" : "") data-msg="Lütfen bir oturum alanı seçin." data-review-label="Alan" />
+                                <span><b>@t.Name</b></span>
+                            </label>
+                        }
+                    </div>
+                    <span asp-validation-for="TrackId"></span>
+                </div>
+
+                <div class="field" style="margin-top:26px">
+                    <span class="label">Format<span class="req" style="color:var(--red)">*</span></span>
+                    <div class="opt-grid">
+                        @foreach (var (f, desc) in formats)
+                        {
+                            <label class="opt">
+                                <input type="radio" name="Format" value="@f" required @(Model.Format == f ? "checked" : "") data-review-label="Format" />
+                                <span><b>@f.DisplayName()</b><small>@desc</small></span>
+                            </label>
+                        }
+                    </div>
+                    <span asp-validation-for="Format"></span>
+                </div>
+
+                <div class="grid-2" style="margin-top:26px">
+                    <div class="field span-2">
+                        <label asp-for="SessionTitle">Ders / sunum başlığı<span class="req">*</span></label>
+                        <input asp-for="SessionTitle" required minlength="10" maxlength="200" placeholder="Örn. Bilimsel Keşifte Açıklanabilir Yapay Zekâ" data-review-label="Başlık" />
+                        <span asp-validation-for="SessionTitle"></span>
+                    </div>
+                    <div class="field span-2">
+                        <label asp-for="Abstract">Özet<span class="req">*</span></label>
+                        <textarea asp-for="Abstract" required minlength="150" maxlength="4000" data-counter="150,4000" style="min-height:220px"
+                                  placeholder="Dersin amacı, kapsamı, işlenecek konular, kullanılacak yöntemler ve katılımcıların kazanımları…" data-review-label="Özet"></textarea>
+                        <span asp-validation-for="Abstract"></span>
+                    </div>
+                    <div class="field span-2">
+                        <label asp-for="Keywords">Anahtar kelimeler<span class="req">*</span></label>
+                        <input asp-for="Keywords" required maxlength="200" placeholder="Virgülle ayırın: makine öğrenmesi, etik, açıklanabilirlik" data-review-label="Anahtar kelimeler" />
+                        <span asp-validation-for="Keywords"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 3 -->
+            <div class="wz-step">
+                <h2>Detaylar</h2>
+                <p>Oturum planlaması ve konuşmacı tanıtımı için gerekli bilgiler.</p>
+                <div class="grid-2">
+                    <div class="field">
+                        <label asp-for="DurationMinutes">Önerilen süre (dakika)<span class="req">*</span></label>
+                        <select asp-for="DurationMinutes" data-review-label="Süre (dk)">
+                            @foreach (var m in new[] { 20, 30, 45, 60, 75, 90, 120, 180 })
+                            {
+                                <option value="@m">@m dakika</option>
+                            }
+                        </select>
+                        <span asp-validation-for="DurationMinutes"></span>
+                    </div>
+                    <div class="field">
+                        <label asp-for="TargetAudience">Hedef kitle seviyesi<span class="req">*</span></label>
+                        <select asp-for="TargetAudience" data-review-label="Seviye">
+                            @foreach (var l in levels) { <option value="@l">@l</option> }
+                        </select>
+                    </div>
+                    <div class="field span-2">
+                        <label asp-for="CoSpeakers">Ortak konuşmacılar</label>
+                        <input asp-for="CoSpeakers" maxlength="400" placeholder="Varsa unvan, ad soyad ve kurum bilgileriyle" data-review-label="Ortak konuşmacılar" />
+                    </div>
+                    <div class="field span-2">
+                        <label asp-for="Bio">Kısa akademik biyografi<span class="req">*</span></label>
+                        <textarea asp-for="Bio" required minlength="50" maxlength="2000" data-counter="50,2000" placeholder="Çalışma alanlarınız, öne çıkan yayın ve projeleriniz…" data-review-label="Biyografi"></textarea>
+                        <span asp-validation-for="Bio"></span>
+                    </div>
+                    <div class="field span-2">
+                        <span class="label">Tam metin / sunum taslağı <span class="dim" style="font-weight:400">(isteğe bağlı)</span></span>
+                        <label class="dropzone">
+                            <input asp-for="Document" type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" data-review-label="Dosya" />
+                            @Icons.Get("upload")
+                            <b>Dosyayı sürükleyin veya seçmek için tıklayın</b>
+                            <div class="dim" style="font-size:13.5px;margin-top:4px">PDF veya DOCX · en fazla 10 MB</div>
+                            <div class="fname"></div>
+                        </label>
+                        <span asp-validation-for="Document"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4 -->
+            <div class="wz-step">
+                <h2>Gözden geçirin</h2>
+                <p>Önerinizi göndermeden önce bilgilerinizi kontrol edin.</p>
+                <div class="review-list" data-review></div>
+                <div class="field" style="margin-top:24px">
+                    <label class="check">
+                        <input asp-for="KvkkConsent" required data-msg="Devam etmek için onay vermelisiniz." />
+                        <span><a href="/kvkk" target="_blank">KVKK Aydınlatma Metni</a>'ni okudum; önerimin bilim kurulu tarafından değerlendirilmesine ve kabul hâlinde bilgilerimin konferans programında yayımlanmasına onay veriyorum.</span>
+                    </label>
+                    <span asp-validation-for="KvkkConsent"></span>
+                </div>
+                <div class="alert alert-info" style="margin-top:20px;margin-bottom:0">Not: Sunucu doğrulamasından dönülürse güvenlik nedeniyle dosyanızı yeniden seçmeniz gerekir.</div>
+            </div>
+
+            <div class="wz-actions">
+                <button type="button" class="btn" data-prev>@Icons.Get("arrow-left") Geri</button>
+                <button type="button" class="btn btn-primary" data-next>Devam @Icons.Get("arrow", "arrow")</button>
+                <button type="submit" class="btn btn-primary magnetic" data-submit hidden>Öneriyi gönder @Icons.Get("check")</button>
+            </div>
+        </form>
+    </div>
+</section>
